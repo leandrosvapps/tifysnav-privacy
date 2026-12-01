@@ -1,0 +1,1 @@
+# tifysnav-privacy
