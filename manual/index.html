@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TifysNav Tester Manual</title>
+<meta name="description" content="How to use TifysNav: find what you are looking at, take a heading lock, freeze, terrain, triangulation and Point mode.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1b2430;
+    --muted: #5b6573;
+    --rule: #dde2e8;
+    --panel: #f3f5f8;
+    --accent: #0f1e33;
+    --link: #1a5fb4;
+    --amber: #b86e00;
+    --amber-bg: #fff4de;
+    --red: #b3261e;
+    --red-bg: #fdeceb;
+    --blue: #1a5fb4;
+    --blue-bg: #e9f1fc;
+    --green: #1e7a3c;
+    --step: #ffb000;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1722;
+      --text: #e4e9ef;
+      --muted: #9ba7b5;
+      --rule: #263445;
+      --panel: #162231;
+      --accent: #e4e9ef;
+      --link: #8cb8ff;
+      --amber: #ffc25a;
+      --amber-bg: #2b2210;
+      --red: #ff8a80;
+      --red-bg: #2e1614;
+      --blue: #8cb8ff;
+      --blue-bg: #13243a;
+      --green: #6fd08f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+  a { color: var(--link); }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0; color: var(--accent); }
+  h2 { font-size: 1.35rem; margin: 56px 0 6px; padding-top: 18px; border-top: 2px solid var(--accent); color: var(--accent); }
+  h2 .num, h3 .num { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); margin-right: 8px; font-weight: 600; }
+  h3 { font-size: 1.08rem; margin: 30px 0 6px; color: var(--accent); }
+  p { margin: 8px 0; }
+  .meta { color: var(--muted); margin: 6px 0 20px; }
+  .lead { font-size: 1.08rem; }
+  .tag { display: inline-block; font: 600 0.72rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; border: 1px solid var(--rule); color: var(--muted); vertical-align: 2px; margin-right: 6px; }
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .levels div { background: var(--panel); border-radius: 10px; padding: 12px 14px; }
+  .levels b { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; letter-spacing: 0.05em; color: var(--muted); }
+  nav.toc { background: var(--panel); border-radius: 12px; padding: 14px 18px; margin: 20px 0; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; }
+  nav.toc li { margin: 3px 0; break-inside: avoid; }
+  nav.toc .num { font-family: ui-monospace, Consolas, monospace; color: var(--muted); display: inline-block; width: 2.2em; }
+  .box { border-left: 5px solid; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .box > b:first-child { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; font-size: 0.82rem; display: block; margin-bottom: 2px; }
+  .warning { border-color: var(--red); background: var(--red-bg); }
+  .warning > b:first-child { color: var(--red); }
+  .caution { border-color: var(--amber); background: var(--amber-bg); }
+  .caution > b:first-child { color: var(--amber); }
+  .note { border-color: var(--blue); background: var(--blue-bg); }
+  .note > b:first-child { color: var(--blue); }
+  .quick { border: 2px solid var(--accent); border-radius: 12px; padding: 14px 18px; margin: 14px 0; }
+  .quick h3 { margin-top: 0; }
+  .quick ol { margin: 6px 0; padding-left: 22px; }
+  .quick li { margin: 4px 0; }
+  .fig { display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: start; margin: 18px 0; }
+  .fig img { width: 270px; height: auto; border-radius: 16px; border: 1px solid var(--rule); display: block; }
+  .fig figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .pair img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--rule); display: block; }
+  .pair figure, .fig figure { margin: 0; }
+  ol.steps { list-style: none; padding: 0; margin: 8px 0; counter-reset: none; }
+  ol.steps > li { position: relative; padding: 6px 0 6px 44px; min-height: 34px; }
+  .k { position: absolute; left: 0; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--step); color: #111; font: 700 0.95rem/30px system-ui, sans-serif; text-align: center; border: 2px solid #111; }
+  .ki { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--step); color: #111; font: 700 0.75rem/20px system-ui, sans-serif; text-align: center; border: 2px solid #111; vertical-align: 1px; }
+  .proc { font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; letter-spacing: 0.06em; color: var(--muted); margin: 18px 0 0; text-transform: uppercase; }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; }
+  .good { color: var(--green); font-weight: 600; }
+  .ok { color: var(--amber); font-weight: 600; }
+  .weak { color: var(--red); font-weight: 600; }
+  details { background: var(--panel); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 6px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  footer { color: var(--muted); font-size: 0.9rem; margin-top: 60px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 1.7rem; }
+    .levels { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    .fig { grid-template-columns: 1fr; gap: 10px; }
+    .fig img { width: min(270px, 100%); margin: 0 auto; }
+    .pair { grid-template-columns: 1fr 1fr; gap: 8px; }
+  }
+  @media print {
+    h2 { break-before: page; }
+    .fig, .box, .quick, table { break-inside: avoid; }
+    details { display: block; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>TifysNav Tester Manual</h1>
+  <p class="meta">For the closed test · version 0.1 · 1 December 2026 · In a hurry? Read the four-page <a href="quick.html">TifysNav Quick Guide</a>. · <a href="el/index.html" hreflang="el" lang="el">Ελληνικά</a></p>
+  <p class="lead">TifysNav draws a line on the map in the exact direction your phone points. Point the phone at a mountain, a town, a church or an island, and the line on the map runs straight to it, so you can find out what you are looking at.</p>
+
+  <h3>How to read this manual</h3>
+  <p>Like an aircraft manual, every topic comes in three levels. Read the first level and you can use the app. Go deeper only when you need to.</p>
+  <div class="levels">
+    <div><b>LEVEL 1 · QUICK</b>A short checklist in a box. Enough to do the job.</div>
+    <div><b>LEVEL 2 · PROCEDURE</b>Numbered steps. The numbers match the yellow circles on the screenshot next to them.</div>
+    <div><b>LEVEL 3 · DETAIL</b>Notes, cautions and the reasons behind them, folded away under "More detail".</div>
+  </div>
+  <div class="box warning"><b>WARNING</b>A warning protects you from injury.</div>
+  <div class="box caution"><b>CAUTION</b>A caution protects the result: if you skip it, the line can be wrong.</div>
+  <div class="box note"><b>NOTE</b>A note is useful to know.</div>
+
+  <nav class="toc" aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><span class="num">0</span><a href="#safety">Safety first</a></li>
+      <li><span class="num">1</span><a href="#quick">Quick start</a></li>
+      <li><span class="num">2</span><a href="#screen">The main screen</a></li>
+      <li><span class="num">3</span><a href="#menu">The side menu</a></li>
+      <li><span class="num">4</span><a href="#find">Find what you are looking at</a></li>
+      <li><span class="num">5</span><a href="#locks">Locks: making the line accurate</a></li>
+      <li><span class="num">6</span><a href="#point">Point mode (camera)</a></li>
+      <li><span class="num">7</span><a href="#freeze">Freeze</a></li>
+      <li><span class="num">8</span><a href="#headingup">Heading-up</a></li>
+      <li><span class="num">9</span><a href="#terrain">Terrain</a></li>
+      <li><span class="num">10</span><a href="#triangulate">Triangulation</a></li>
+      <li><span class="num">11</span><a href="#layers">Layers: planes, ships, sky</a></li>
+      <li><span class="num">12</span><a href="#drawer">The details drawer</a></li>
+      <li><span class="num">13</span><a href="#look">Colours and maps</a></li>
+      <li><span class="num">14</span><a href="#log">Sightings log</a></li>
+      <li><span class="num">15</span><a href="#settings">Settings</a></li>
+      <li><span class="num">16</span><a href="#trouble">When something goes wrong</a></li>
+      <li><span class="num">17</span><a href="#report">What to report</a></li>
+    </ol>
+  </nav>
+
+  <!-- 0 -->
+  <h2 id="safety"><span class="num">0</span>Safety first</h2>
+  <div class="box warning"><b>WARNING · THE SUN</b>Never look at the sun, directly or through the camera zoom. For the sun lock, look only at the phone's screen.</div>
+  <div class="box warning"><b>WARNING · DRIVING</b>Never use the app while you drive. The road lock is for passengers.</div>
+  <div class="box warning"><b>WARNING · MILITARY SITES</b>Don't point the camera, or use the plane lock, near military bases, military airfields or naval ports. Photographing them is illegal in many countries, and we'd both be in trouble.</div>
+  <div class="box caution"><b>CAUTION · NOT FOR NAVIGATION</b>TifysNav is for finding out what you see. Don't use it to navigate a boat, a plane or a hike in bad conditions.</div>
+
+  <!-- 1 -->
+  <h2 id="quick"><span class="num">1</span>Quick start</h2>
+  <div class="quick">
+    <h3><span class="tag">Level 1</span>First five minutes</h3>
+    <ol>
+      <li>Open TifysNav and allow <b>location</b>. Allow the <b>camera</b> when it asks (needed for locks and Point mode).</li>
+      <li>Go outside, away from cars, metal railings and steel buildings.</li>
+      <li>Move the phone in a slow figure 8 a few times. This calibrates the compass.</li>
+      <li>Hold the phone flat, top edge pointing at something far away. The blue line on the map points the same way.</li>
+      <li>Tap the <b>Along line</b> card at the bottom to see what lies on the line.</li>
+      <li>For more accuracy, <b>lock</b> to the sun, the moon, the stars or a place you know (section 5). A <b>landmark lock</b> is the most reliable.</li>
+    </ol>
+  </div>
+  <details>
+    <summary>More detail: holding the phone</summary>
+    <p><b>Flat</b> (like a tray): the line follows the phone's top edge. Good for the map.</p>
+    <p><b>Upright</b> (like taking a photo): the line follows the back camera. Good for Point mode and locks. The app switches between the two by itself, without a jump.</p>
+    <p>The shaded <b>wedge</b> around the line shows how sure the app is. A narrow wedge means an accurate line; a wide one means "somewhere in here".</p>
+  </details>
+
+  <!-- 2 -->
+  <h2 id="screen"><span class="num">2</span>The main screen</h2>
+  <div class="fig">
+    <figure><img src="img/screen.jpg" alt="Main screen with eight numbered parts highlighted" width="540" height="1130" loading="lazy"><figcaption>The map screen, Dark colours.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Heading tape.</b> The direction the phone points, in degrees from true north (0 = north, 90 = east). Tap it for extra information (the <a href="#drawer">details drawer</a>).</li>
+        <li><span class="k">2</span><b>Heading chip.</b> Where the heading comes from and how good it is. <span class="ok">COMPASS ±35°</span> (amber) means no lock: the line may be far off. <span class="good">SUN ±1.2°</span> (green) means locked, here to the sun.</li>
+        <li><span class="k">3</span><b>The line and its wedge.</b> The line runs out to the length set in the side menu, with distance marks. The wedge is the error.</li>
+        <li><span class="k">4</span><b>You.</b> Your position from GPS.</li>
+        <li><span class="k">5</span><b>Side menu.</b> Opens the tools (<a href="#menu">section 3</a>).</li>
+        <li><span class="k">6</span><b>Camera.</b> Switches <a href="#point">Point mode</a> on and off.</li>
+        <li><span class="k">7</span><b>Along line card.</b> What is on the line. Tap to open the list (<a href="#find">section 4</a>).</li>
+        <li><span class="k">8</span><b>FREEZE.</b> Holds the line still so you can lower the phone and read it (<a href="#freeze">section 7</a>).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="menu"><span class="num">3</span>The side menu</h2>
+  <div class="fig">
+    <figure><img src="img/menu.jpg" alt="Side menu unfolded, each button numbered" width="540" height="1130" loading="lazy"><figcaption>Tap <span class="mono">···</span> to unfold it, <span class="mono">✕</span> to fold it away.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Colours.</b> Cycles Day, Dark and Night (red, keeps your eyes used to the dark).</li>
+        <li><span class="k">2</span><b>Map.</b> Cycles Google map, Google satellite and OpenStreetMap.</li>
+        <li><span class="k">3</span><b>North at the top, or the map turned to face your way</b> (north-up / heading-up). See <a href="#headingup">section 8</a>.</li>
+        <li><span class="k">4</span><b>Line length.</b> Cycles 1, 5, 10, 20, 100 and 200 km.</li>
+        <li><span class="k">5</span><b>Lock.</b> Opens the lock menu (<a href="#locks">section 5</a>). Shown highlighted while a lock holds.</li>
+        <li><span class="k">6</span><b>Triangulate.</b> See <a href="#triangulate">section 10</a>.</li>
+        <li><span class="k">7</span><b>Terrain.</b> The ground profile along the line (<a href="#terrain">section 9</a>).</li>
+        <li><span class="k">8</span><b>Layers: what the map shows.</b> Choose: towns, peaks, landmarks, coast, planes, ships, sky (<a href="#layers">section 11</a>).</li>
+        <li><span class="k">9</span><b>Settings.</b> See <a href="#settings">section 15</a>.</li>
+        <li><span class="k">X</span><b>Fold away.</b></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="find"><span class="num">4</span>Find what you are looking at</h2>
+  <div class="quick">
+    <h3><span class="tag">Level 1</span>Checklist</h3>
+    <ol>
+      <li>Point the phone at the thing (flat, or upright with the camera).</li>
+      <li>Press <b>FREEZE</b> (or a volume button) to hold the line.</li>
+      <li>Tap the <b>Along line</b> card. The top of the <b>Likely</b> list is the app's best guess.</li>
+      <li>Tap a row to mark it on the map; tap <span class="mono">ⓘ</span> for its card.</li>
+    </ol>
+  </div>
+  <p class="proc">Procedure · the Along list</p>
+  <div class="fig">
+    <figure><img src="img/along.jpg" alt="Along this line list, with sort and filter chips highlighted" width="540" height="1130" loading="lazy"><figcaption>Place names are blurred in this picture.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Sort.</b> <b>Likely</b> (default) puts first what you are most probably looking at: places that fit the line, are well known, big enough to see and not hidden behind hills. <b>Nearest</b> sorts by distance. <b>On line</b> sorts by how close to the exact direction.</li>
+        <li><span class="k">2</span><b>Filter</b> by kind: towns, water and coast, landmarks, peaks. Tap again to clear.</li>
+        <li><span class="k">3</span><b>A row</b>: name, kind, how far to the side of the line, distance from you. Tap it to mark it on the map and on the camera. Rows hidden by terrain are greyed and come after the visible ones.</li>
+        <li><span class="k">4</span><b>Details</b> opens the place card.</li>
+      </ol>
+      <p>The search box at the top finds a place by name along the line.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <figure><img src="img/card.jpg" alt="Place card with photo, description and buttons" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Show on map</b> marks the place; <b>Wikipedia</b> opens its article in the browser.</li>
+        <li><span class="k">2</span><b>Credits.</b> Where the text and photo come from. Tap the photo credit to see the photo's page.</li>
+      </ol>
+      <div class="box note"><b>NOTE</b>A row that says "223 m right" lies 223 m to the right of the line. With a compass heading (±35°) many places fit; with a lock only a few do, and the list becomes much sharper. <b>Lock first for the best list.</b></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="locks"><span class="num">5</span>Locks: making the line accurate</h2>
+  <p>A phone's compass is often 5° to 30° off, and at 50 km 10° is almost 9 km to the side. A <b>lock</b> corrects the heading against something whose direction is known exactly: a landmark on the map, the sun, the moon, the road you drive on, or the skyline and stars. After a lock the chip turns <span class="good">green</span> and the wedge narrows to about 1°.</p>
+
+  <h3><span class="tag">Level 1</span>Which lock to use</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Lock</th><th>Use it when</th><th>How good</th><th>Avoid when</th></tr></thead>
+      <tbody>
+        <tr><td>Landmark</td><td>You can see something you can also find on the map: a tower, a mosque or church, a peak, a lighthouse, a headland. Day or night.</td><td><span class="good">Best and most reliable.</span> About ±1°, better the farther the landmark (at least 200 m, ideally several km).</td><td>You are not sure which map point it is.</td></tr>
+        <tr><td>Sun</td><td>The sun is clearly visible, a disc with sharp edges, between about 3° and 70° above the horizon.</td><td><span class="good">Very good</span> in a clear sky, about ±1°.</td><td>Thin cloud or haze around the sun: the glow fools it.</td></tr>
+        <tr><td>Moon</td><td>The moon is up and clear, also as a crescent.</td><td><span class="good">Very good.</span> About ±0.7° in field tests.</td><td>The moon is behind cloud.</td></tr>
+        <tr><td>Road</td><td>You are a <b>passenger</b>, on a straight road at 18 km/h or more.</td><td><span class="ok">Good</span> while the road is straight.</td><td>Bends, roundabouts, walking.</td></tr>
+        <tr><td>Skyline (automatic)</td><td>Point mode, with real hills or mountains on the horizon.</td><td><span class="ok">Works with big relief only.</span></td><td>Flat sea horizons and city rooftops (the elevation data has no buildings).</td></tr>
+        <tr><td>Stars (automatic)</td><td>Point mode at night, dark sky, Light slider at the top.</td><td><span class="weak">Experimental.</span> Rarely works yet.</td><td>City lights, a bright moon nearby.</td></tr>
+        <tr><td>Scene (automatic)</td><td>After a lock in Point mode, looking again at the same view.</td><td><span class="ok">Keeps a lock fresh</span> silently.</td><td>The view has changed or it is now dark.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box note"><b>NOTE · RULE OF THUMB</b>See a known landmark? Use <b>Landmark</b>. Sun or moon clear? Use them. Otherwise stay on the compass and treat the line as a rough guide.</div>
+
+  <p class="proc">Procedure · open the lock menu</p>
+  <div class="fig">
+    <figure><img src="img/lockmenu.jpg" alt="Lock menu with Landmark, Sun, Moon and Road" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Open the side menu and tap the <b>lock</b> button (the square with a dot).</li>
+        <li><span class="k">L</span><b>Landmark</b>: 5.1 below.</li>
+        <li><span class="k">S</span><b>Sun</b>: 5.2.</li>
+        <li><span class="k">M</span><b>Moon</b>: 5.2.</li>
+        <li><span class="k">R</span><b>Road (while driving)</b>: 5.3. Greyed out until you move fast enough in a straight line.</li>
+      </ol>
+      <p>While a lock holds, the menu also shows <b>Back to compass</b>, which drops the lock.</p>
+    </div>
+  </div>
+
+  <h3><span class="num">5.1</span>Landmark lock</h3>
+  <div class="quick">
+    <h3><span class="tag">Level 1</span>Checklist</h3>
+    <ol>
+      <li>Lock menu → <b>Landmark</b>.</li>
+      <li>Tap the landmark on the map. Check the pink marker is exactly on it → <b>Aim at it</b>.</li>
+      <li>Hold the phone upright. Put the crosshair exactly on the landmark, zoom in to check, hold still → <b>Lock now</b>.</li>
+      <li>Then pan slowly left and right as the screen says, and come back. It saves views for later.</li>
+    </ol>
+  </div>
+  <p class="proc">Procedure</p>
+  <div class="pair">
+    <figure><img src="img/pick.jpg" alt="Prompt: tap your landmark on the map" width="540" height="1130" loading="lazy"></figure>
+    <figure><img src="img/confirm.jpg" alt="Pink marker on the map and the Aim at it button" width="540" height="1130" loading="lazy"></figure>
+  </div>
+  <ol class="steps">
+    <li><span class="k">1</span>After choosing <b>Landmark</b>, the prompt says <i>Tap your landmark on the map</i>. Zoom the map in and tap exactly on the thing you see: the tower, the summit, the tip of the headland.</li>
+    <li><span class="k">2</span>A pink <b>diamond marker</b> appears, with how far it is and how good the lock will be ("47 km away · locks to about ±1.0°"). If it is right, tap <b>Aim at it</b>. If not, tap the map again or <b>Cancel</b>.</li>
+  </ol>
+  <div class="fig">
+    <figure><img src="img/aim.jpg" alt="Aim screen with instruction, crosshair, zoom and Lock now" width="540" height="1130" loading="lazy"><figcaption>The Aim screen. Here the camera faces the desk, so the picture is black.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Read the top line.</b> It tells you what to do next: "Hold the phone upright", then "Put the crosshair exactly on the landmark, hold still, then tap Lock".</li>
+        <li><span class="k">2</span><b>Crosshair.</b> Put its centre dot exactly on the landmark.</li>
+        <li><span class="k">3</span><b>Zoom</b> in to check your aim. <b>Light</b> brightens or darkens the picture.</li>
+        <li><span class="k">4</span><b>Lock now.</b> Hold still and tap. The phone buzzes and corner brackets close on the landmark.</li>
+      </ol>
+      <p><b>After the lock</b>, the screen zooms out and says "Locked. Pan slowly 15° left to save views around it". The landmark keeps a <b>diamond mark</b> joined to the crosshair by a solid line. Pan slowly to one side, then the other, then back to the landmark. A light tick means a view was saved. The screen closes by itself.</p>
+    </div>
+  </div>
+  <details>
+    <summary>More detail: getting a good landmark lock</summary>
+    <ul>
+      <li><b>Farther is better.</b> An aiming error of a few metres matters much less at 20 km than at 500 m. The app refuses landmarks closer than 200 m.</li>
+      <li><b>Pick sharp things.</b> A minaret, a mast, a lighthouse or a summit. Not "the middle of that town".</li>
+      <li><b>Check the marker on the map.</b> Most bad landmark locks come from tapping a few hundred metres off. Zoom the map right in, or use Satellite.</li>
+      <li><b>Hold still while you tap Lock now.</b> Rest your elbows on something if you can.</li>
+      <li><b>Do the pan.</b> The views it saves let the app re-lock silently in Point mode later (the scene lock).</li>
+      <li><b>Moving?</b> On a ship or a bus, a lock drifts faster. Re-lock more often.</li>
+    </ul>
+  </details>
+
+  <h3><span class="num">5.2</span>Sun and moon lock</h3>
+  <div class="quick">
+    <h3><span class="tag">Level 1</span>Checklist</h3>
+    <ol>
+      <li>Lock menu → <b>Sun</b> or <b>Moon</b>.</li>
+      <li>Hold the phone upright and tilt it up toward the sun or moon. <b>Watch the screen only.</b></li>
+      <li>When a green ring appears on it, bring it to the middle and <b>hold steady</b>. It locks by itself.</li>
+      <li>If it can't find it but you can see it, centre it by eye and tap <b>Lock now</b>.</li>
+    </ol>
+  </div>
+  <div class="fig">
+    <figure><img src="img/skyaim.jpg" alt="Sun or moon Aim screen" width="540" height="1130" loading="lazy"><figcaption>Here the moon is below the horizon, and the screen says so.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Follow the top line.</b> It tells you where to look ("Tilt the camera up to the sun, about 34° above the horizon"), then "Found the sun. Move left to zoom in", then "Hold steady. It will lock by itself."</li>
+        <li><span class="k">2</span><b>Zoom and Light</b> usually set themselves for the sun. Leave them.</li>
+        <li><span class="k">3</span><b>Lock now</b> is the fallback when it can't find the disc.</li>
+      </ol>
+      <div class="box warning"><b>WARNING</b>Never look at the sun, not even through the zoom. Look at the screen.</div>
+      <div class="box caution"><b>CAUTION</b>"That bright spot isn't where the sun should be" means it found a reflection, a lamp or a cloud glow. Don't force a lock on it.</div>
+    </div>
+  </div>
+
+  <h3><span class="num">5.3</span>Road lock</h3>
+  <ol class="steps">
+    <li><span class="k">1</span><b>Passengers only.</b> Hold the phone the same way the whole time (for example flat on your lap, top edge forward).</li>
+    <li><span class="k">2</span>On a straight road, at 18 km/h or more, open the lock menu. When <b>Road (while driving)</b> is no longer grey, tap it.</li>
+    <li><span class="k">3</span>The heading is set from your GPS track. It stays good while you keep the phone still in the vehicle.</li>
+  </ol>
+
+  <h3><span class="num">5.4</span>Automatic locks (Point mode)</h3>
+  <p>While <a href="#point">Point mode</a> is on, the app also tries to lock by itself. A short note shows when it works, for example "Locked on the skyline · ±0.8°", "Re-locked on the moon" or "Scene match · line was +0.6° off".</p>
+  <ul>
+    <li><b>Skyline:</b> needs real hills or mountains in the picture. Flat sea horizons and city roofs don't work.</li>
+    <li><b>Stars:</b> at night, in a dark place, with <b>Light</b> slid to the top. When the note "For the star lock, turn Light up to the top" shows, do that.</li>
+    <li><b>Scene:</b> after a landmark lock with a pan, looking at the same view again keeps the lock fresh.</li>
+  </ul>
+
+  <h3><span class="num">5.5</span>How long a lock lasts</h3>
+  <p>After a lock, the phone's gyroscope carries the heading. With <b>ARCore</b> on (Settings, on by default where supported) it stays steady while the camera runs. Without the camera the gyroscope slowly drifts, so the ± in the chip grows over the minutes. <b>Re-lock when the ± has grown, after a few minutes, or after you've moved a lot.</b> The lock's age is in the <a href="#drawer">details drawer</a>.</p>
+  <details>
+    <summary>More detail: why locks drift</summary>
+    <p>A gyroscope measures turning, not direction. Its small error adds up, on the test phone between 0.04° and 0.3° per second, so a lock left alone for ten minutes can be several degrees off. The camera-based methods (ARCore and the scene lock) correct this; the compass alone cannot.</p>
+  </details>
+
+  <!-- 6 -->
+  <h2 id="point"><span class="num">6</span>Point mode (camera)</h2>
+  <p>Point mode splits the screen: the camera above, the map below. Aim the crosshair at the thing; the line on the map follows the camera. Planes, ships, places and sky objects are labelled on the picture.</p>
+  <div class="fig">
+    <figure><img src="img/point.jpg" alt="Point mode: camera on top, map below" width="540" height="1130" loading="lazy"><figcaption>The camera faces the desk here, so the picture is black.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Tape.</b> The heading of the camera.</li>
+        <li><span class="k">2</span><b>Crosshair.</b> Aim its centre at what you want to identify. Tap a label on the picture to select it.</li>
+        <li><span class="k">3</span><b>Full screen.</b> The camera fills the screen.</li>
+        <li><span class="k">4</span><b>Zoom and Light.</b> Zoom in on far things; Light brightens dark scenes.</li>
+        <li><span class="k">5</span><b>FREEZE.</b> Holds the line.</li>
+        <li><span class="k">6</span><b>Notes</b> from the automatic locks.</li>
+        <li><span class="k">7</span><b>Camera button</b> (highlighted while on): leave Point mode.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fig">
+    <figure><img src="img/full.jpg" alt="Point mode full screen" width="540" height="1176" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Leave full screen.</b></li>
+        <li><span class="k">2</span><b>Zoom and Light.</b></li>
+        <li><span class="k">3</span><b>FREEZE.</b></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="freeze"><span class="num">7</span>Freeze</h2>
+  <div class="fig">
+    <figure><img src="img/frozen.jpg" alt="Line frozen notice with Save, and the Release button" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Aim, then press <b>FREEZE</b>, or press <b>either volume button</b> (easier while you hold the phone upright). The line stops moving and the button becomes <b>RELEASE</b>.</li>
+        <li><span class="k">2</span>A note offers <b>Save</b>, which puts the line in your <a href="#log">sightings log</a>.</li>
+      </ol>
+      <p>Press <b>RELEASE</b> (or a volume button) to make the line live again. While frozen, the Along list and Terrain work on the frozen line.</p>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <h2 id="headingup"><span class="num">8</span>Heading-up</h2>
+  <div class="fig">
+    <figure><img src="img/headup.jpg" alt="Heading-up: the line points straight up the screen" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Tap the <b>N</b> button in the side menu. It turns into a compass needle and stays highlighted.</li>
+      </ol>
+      <p>Now the line always points straight up the screen and the map turns under it, as if you were looking at a paper map turned to face your way. Tap again to go back to <b>north-up</b> (north at the top).</p>
+      <div class="box note"><b>NOTE</b>Heading-up is the easiest way to match the map with what you see in front of you.</div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <h2 id="terrain"><span class="num">9</span>Terrain</h2>
+  <div class="fig">
+    <figure><img src="img/terrain.jpg" alt="Terrain along this line: height chips, visibility, profile and land cover" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Your height above the ground.</b> 2 m when standing; pick more if you are on a balcony, a tower or a ship's deck.</li>
+        <li><span class="k">2</span><b>How far you can see the ground</b> along the line.</li>
+        <li><span class="k">3</span><b>Profile.</b> The ground along the line, with the earth's curve. Blue is ground you can see; grey is hidden behind hills.</li>
+        <li><span class="k">4</span><b>Land cover:</b> water, trees, built-up and so on.</li>
+      </ol>
+      <p><b>To find the exact spot you aim at</b> (for example a house on a far slope): hold the phone upright, put the crosshair on the spot, press a volume button to freeze, then open Terrain. The profile then shows where your aim meets the ground, and how far away that is.</p>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <h2 id="triangulate"><span class="num">10</span>Triangulation</h2>
+  <p>One line says <i>which way</i>. Two lines from different places cross at <i>where</i>. Use it to pin down something with no name on the map: a fire, a light, a boat at anchor.</p>
+  <div class="fig">
+    <figure><img src="img/tri.jpg" alt="Triangulate button, the Triangulating notice and MARK" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Side menu → <b>Triangulate</b>. The notice says <i>Triangulating · MARK saves the current bearing</i>.</li>
+        <li><span class="k">2</span>Aim at the thing and press <b>MARK</b> (FREEZE becomes MARK).</li>
+        <li><span class="k">3</span>The notice says <i>Move sideways, then mark again</i>. Walk or drive <b>sideways</b> to the thing, a good distance, aim again and press MARK.</li>
+      </ol>
+      <p>The notice then shows the fix, for example "Fix 3.4 km away · ±500 m", and the crossing angle: <i>good</i>, <i>move further sideways to tighten it</i>, or <i>weak</i>. <b>More</b> offers Save to the sightings log, Open in Google Maps or Google Earth, Share lines (KML) and Clear all. <b>Undo</b> removes the last mark.</p>
+      <div class="box caution"><b>CAUTION</b>The two lines must cross at a good angle. Moving 10% of the distance sideways (1 km for a thing 10 km away) is a minimum; more is better. Lock before each mark if you can.</div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <h2 id="layers"><span class="num">11</span>Layers: planes, ships, sky</h2>
+  <div class="fig">
+    <figure><img src="img/layers.jpg" alt="Layers menu: places, planes, ships, sky" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Side menu → <b>Layers</b>.</li>
+        <li><span class="k">2</span><b>Places</b> on the map and camera: towns, peaks, landmarks, islands and coast.</li>
+        <li><span class="k">3</span><b>Live and sky layers.</b> <b>Planes</b> (live, from adsb.lol, updated every 15 s); <b>Ships</b> (live AIS); <b>Sky</b> rings stars, planets and the moon on the camera; <b>Constellation lines</b> joins them.</li>
+      </ol>
+      <p>Tap a plane or ship on the map for its name, speed, height and route. In Point mode the selected one is boxed on the picture once a lock holds.</p>
+      <div class="box note"><b>NOTE</b>Ships come from Open Waters AIS and aisstream.io. Coverage is good near big ports and patchy elsewhere.</div>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <h2 id="drawer"><span class="num">12</span>The details drawer</h2>
+  <div class="fig">
+    <figure><img src="img/drawer.jpg" alt="Details drawer below the heading tape" width="540" height="1130" loading="lazy"><figcaption>Position rows are blurred in this picture.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Tap the <b>heading tape</b> to open or close it.</li>
+        <li><span class="k">2</span><b>Everything in numbers:</b> true and magnetic bearing, tilt, the heading source and its age; your position in four formats (tap one to copy it); GPS accuracy; where the sun and moon are and when they rise and set; the compass calibration (<span class="mono">MAG CAL</span>).</li>
+      </ol>
+      <div class="box caution"><b>CAUTION</b><span class="mono">MAG CAL Unreliable</span> means the compass needs the figure-8 calibration (section 1). A "Mag interference" warning means metal or a magnet nearby is bending the compass: move away from it.</div>
+    </div>
+  </div>
+
+  <!-- 13 -->
+  <h2 id="look"><span class="num">13</span>Colours and maps</h2>
+  <div class="pair">
+    <figure><img src="img/day.jpg" alt="Day colours with the OpenStreetMap map" width="540" height="1130" loading="lazy"><figcaption>Day colours, OpenStreetMap.</figcaption></figure>
+    <figure><img src="img/night.jpg" alt="Night colours, all red" width="540" height="1130" loading="lazy"><figcaption>Night: all red.</figcaption></figure>
+  </div>
+  <ol class="steps">
+    <li><span class="k">1</span><b>Colours:</b> Day for sunlight, Dark for evening, <b>Night</b> (red) to keep your eyes used to the dark when you look at stars.</li>
+    <li><span class="k">2</span><b>Map:</b> Google map, Google satellite, or <b>OpenStreetMap</b>, which also works offline for areas you download (Settings → Offline areas).</li>
+  </ol>
+
+  <!-- 14 -->
+  <h2 id="log"><span class="num">14</span>Sightings log</h2>
+  <div class="fig">
+    <figure><img src="img/log.jpg" alt="Sightings log list with Share all (KML)" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <p>Open it from Settings → <b>Sightings log</b>.</p>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Everything you saved:</b> frozen lines, triangulation fixes, map targets, ground points, with the date and how accurate each was.</li>
+        <li><span class="k">2</span><b>Share all (KML)</b> sends them as a file that opens in Google Earth and most map apps.</li>
+      </ol>
+      <div class="box note"><b>NOTE</b>The log is kept on your phone only. Uninstalling the app deletes it, so share it first if you want to keep it.</div>
+    </div>
+  </div>
+
+  <!-- 15 -->
+  <h2 id="settings"><span class="num">15</span>Settings</h2>
+  <div class="pair">
+    <figure><img src="img/settings.jpg" alt="Settings: map, offline areas, place names, range" width="540" height="1130" loading="lazy"></figure>
+    <figure><img src="img/settings2.jpg" alt="Settings: photos, ARCore, sightings log, about" width="540" height="1130" loading="lazy"></figure>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Base map</td><td>Google, Satellite or OSM.</td></tr>
+        <tr><td>Offline areas</td><td>Download the OSM map and elevation for an area, for trips without signal.</td></tr>
+        <tr><td>Place names</td><td>On the camera: names only when you tap a mark, or always.</td></tr>
+        <tr><td>Places: how far, how many</td><td>How far out the Along list looks (up to 200 km) and how many places it shows.</td></tr>
+        <tr><td>Sky names, plane and ship names</td><td>Labels on the camera: on tap or always.</td></tr>
+        <tr><td>Plane units</td><td>Metres and km/h, or feet and knots.</td></tr>
+        <tr><td><span class="ki">1</span> Photo with saved sightings</td><td>Keep the camera picture with each saved sighting (no GPS tag in it).</td></tr>
+        <tr><td><span class="ki">2</span> ARCore</td><td>Keeps a lock steady while the camera runs. Uses a little more battery. Leave it on.</td></tr>
+        <tr><td>Sightings log, About</td><td>Your saved sightings; credits, licences and the privacy policy.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 16 -->
+  <h2 id="trouble"><span class="num">16</span>When something goes wrong</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr><td>The line points the wrong way</td><td>Calibrate with a figure 8, move away from metal, then take a lock.</td></tr>
+        <tr><td>"Waiting for GPS"</td><td>Go outside with a clear view of the sky; wait up to a minute.</td></tr>
+        <tr><td>"Mag interference"</td><td>Something metal or magnetic is near: a car, a railing, a magnetic phone case. Move away.</td></tr>
+        <tr><td>Lock now stays grey</td><td>Hold the phone upright, camera facing the landmark.</td></tr>
+        <tr><td>"Too close. Pick a landmark at least 200 m away."</td><td>Choose something farther.</td></tr>
+        <tr><td>Sun lock jumps or won't take</td><td>Thin cloud is around the sun. Use a landmark instead.</td></tr>
+        <tr><td>"Can't find the moon/sun in the picture"</td><td>If you see it, centre it by eye and tap Lock now.</td></tr>
+        <tr><td>The ± keeps growing after a lock</td><td>Normal without the camera: re-lock.</td></tr>
+        <tr><td>"Plane data unavailable" / "Ship data unavailable"</td><td>No connection, or the service is down. It retries by itself.</td></tr>
+        <tr><td>The map is blank</td><td>Check your connection, or switch to OSM with a downloaded offline area.</td></tr>
+        <tr><td>The Along list is empty</td><td>No connection, or nothing named in range: try a longer line or a wider range in Settings.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 17 -->
+  <h2 id="report"><span class="num">17</span>What to report</h2>
+  <p>Every report helps me. Send it to <a href="mailto:leandrosv.apps@gmail.com">leandrosv.apps@gmail.com</a>, the testers' group, Instagram, Messenger or wherever you like.</p>
+  <div class="quick">
+    <h3><span class="tag">Level 1</span>A good report has</h3>
+    <ol>
+      <li><b>What you did</b>: the steps, for example "Lock menu → Landmark → tapped the lighthouse → Aim at it → Lock now".</li>
+      <li><b>What you expected</b> and <b>what happened instead</b>.</li>
+      <li>A <b>screenshot</b> (power + volume down), or a short screen recording.</li>
+      <li>Your <b>phone model</b>, and roughly <b>where and when</b> (city is enough; light, clouds, indoors or out).</li>
+      <li>For a wrong line: what you were pointing at, and the chip's text (for example "COMPASS ±35°" or "LANDMARK ±1.0°").</li>
+    </ol>
+  </div>
+  <p>Also tell me what was confusing, slow, or delightful. "I didn't understand what the wedge was" is as useful as a crash.</p>
+
+  <footer>
+    TifysNav by Leandros. Screenshots are from a test phone; some details are blurred.
+  </footer>
+</main>
+</body>
+</html>

@@ -61,7 +61,7 @@
 <body>
 <main>
   <h1>TifysNav Privacy Policy</h1>
-  <p class="meta">Last updated 1 December 2026</p>
+  <p class="meta">Last updated 2 December 2026</p>
 
   <div class="summary">
     <strong>The short version.</strong> TifysNav keeps your data on your phone: there is no account, no ads, no analytics and no TifysNav server. TifysNav is a free Android app by Leandros Vazakas that draws a line on the map in the direction your phone points, so you can find out what you are looking at.
@@ -101,14 +101,18 @@
         <tr><td><a href="https://policies.google.com/privacy">Google Maps SDK for Android</a></td><td data-label="Provides">Google map and satellite view</td><td data-label="Receives">The map area on screen, which follows you unless you move the map. Google may also collect usage data under its own terms</td></tr>
         <tr><td><a href="https://policies.google.com/privacy">Google Play services</a></td><td data-label="Provides">Your position (the fused location provider) and the app's font</td><td data-label="Receives">Your position is provided by Google Play services, under your phone's location settings (such as Google Location Accuracy, which sends Wi-Fi and mobile network data to Google) and Google's privacy policy</td></tr>
         <tr><td><a href="https://policies.google.com/privacy">Google Play Services for AR (ARCore)</a></td><td data-label="Provides">A steadier heading while the camera runs</td><td data-label="Receives">Tracking is processed on the phone. Google may collect usage data under its own terms</td></tr>
-        <tr><td><a href="https://openfreemap.org">OpenFreeMap</a></td><td data-label="Provides">OpenStreetMap map, building outlines, offline maps</td><td data-label="Receives">The map tiles for the area shown; building tiles (about 2 km across) around you when the camera corrects the heading from the skyline</td></tr>
+        <tr><td><a href="https://openfreemap.org">OpenFreeMap</a></td><td data-label="Provides">OpenStreetMap map, building outlines, offline maps</td><td data-label="Receives">The map tiles for the area shown; building tiles (about 2 km across) around you when the camera corrects the heading from the skyline; road tiles around you for the 3D view</td></tr>
         <tr><td><a href="https://mapterhorn.com">Mapterhorn</a></td><td data-label="Provides">Elevation data</td><td data-label="Receives">Elevation tiles (about 10 km across or more) around you and along your line</td></tr>
+        <tr><td><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on Amazon S3 (AWS Open Data)</a></td><td data-label="Provides">Sea depths for the 3D view (only with the 3D view on, over water)</td><td data-label="Receives">The depth tiles (about 40 km across) around you</td></tr>
+        <tr><td><a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry</a></td><td data-label="Provides">Detailed sea depths for the 3D view in European seas (only with the 3D view on, over water)</td><td data-label="Receives">The coordinates of the depth map cells (about 25 km across) around you</td></tr>
         <tr><td><a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikidata, Wikipedia, Wikimedia Commons</a></td><td data-label="Provides">Places, descriptions and photos</td><td data-label="Receives">An area along your line or around your view, rounded to about 1 km; the place, article and photo names when you open a place</td></tr>
         <tr><td>OpenStreetMap Overpass: <a href="https://overpass-api.de">overpass-api.de</a>, and <a href="https://overpass.kumi.systems">Kumi Systems</a> as a backup</td><td data-label="Provides">More places along your line</td><td data-label="Receives">The same area, rounded to about 1 km</td></tr>
         <tr><td><a href="https://esa-worldcover.org">ESA WorldCover</a> (on <a href="https://aws.amazon.com/privacy/">Amazon S3</a>)</td><td data-label="Provides">Land cover under the terrain profile</td><td data-label="Receives">The part of its map that your line crosses</td></tr>
         <tr><td><a href="https://adsb.lol">adsb.lol</a></td><td data-label="Provides">Planes nearby (only with Planes on, while the app is open)</td><td data-label="Receives">Your position rounded to about 1 km</td></tr>
         <tr><td><a href="https://www.adsbdb.com">adsbdb</a></td><td data-label="Provides">A plane's route</td><td data-label="Receives">The plane's callsign only</td></tr>
-        <tr><td><a href="https://aisstream.io">aisstream.io</a></td><td data-label="Provides">Ships nearby (only with Ships on, while the app is open)</td><td data-label="Receives">A box about 120 km across, centred on your position rounded to about 10 km</td></tr>
+        <tr><td><a href="https://openwaters.io/ais/">Open Waters AIS</a> (<a href="https://openwaters.io/ais/privacy/">privacy</a>)</td><td data-label="Provides">Ships nearby (only with Ships on, while the app is open)</td><td data-label="Receives">A box about 120 km across, centred on your position rounded to about 10 km</td></tr>
+        <tr><td><a href="https://aisstream.io">aisstream.io</a> (until it closes on 31 December 2026)</td><td data-label="Provides">Ships nearby, alongside Open Waters</td><td data-label="Receives">The same box</td></tr>
+        <tr><td><a href="https://celestrak.org">CelesTrak</a></td><td data-label="Provides">Orbits of bright satellites (only with Satellites on)</td><td data-label="Receives">Nothing about you: a fixed list request, at most twice a day</td></tr>
       </tbody>
     </table>
   </div>
@@ -135,6 +139,7 @@
   <p>Data leaves the app only when you choose to send it:</p>
   <ul>
     <li>sharing your sightings log (a KML file, with any saved photos) or your bearings (a KML file) through Android's share menu;</li>
+    <li>sending a bearing to a friend (Triangulate &gt; Send my bearing to a friend): the link carries the spot you stood on, the direction you pointed and the time, after the # in the link, a part web servers never receive; TifysNav itself sends nothing;</li>
     <li>opening a point in Google Maps or Google Earth, which passes them its exact coordinates;</li>
     <li>copying a position to the clipboard from the information panel;</li>
     <li>opening a Wikipedia article or the OpenStreetMap copyright page in your browser.</li>

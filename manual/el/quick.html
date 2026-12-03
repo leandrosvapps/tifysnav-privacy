@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Σύντομος οδηγός TifysNav</title>
+<meta name="description" content="Το TifysNav σε λίγες σελίδες: στόχευσε, πάγωσε τη γραμμή, δες τι βρίσκεται πάνω της και κλείδωσε για ακρίβεια.">
+<style>
+  :root {
+    --bg: #ffffff; --text: #1b2430; --muted: #5b6573; --rule: #dde2e8; --panel: #f3f5f8;
+    --accent: #0f1e33; --link: #1a5fb4; --red: #b3261e; --red-bg: #fdeceb; --green: #1e7a3c; --amber: #b86e00; --step: #ffb000;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1722; --text: #e4e9ef; --muted: #9ba7b5; --rule: #263445; --panel: #162231; --accent: #e4e9ef; --link: #8cb8ff; --red: #ff8a80; --red-bg: #2e1614; --green: #6fd08f; --amber: #ffc25a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+  a { color: var(--link); }
+  h1 { font-size: 2rem; margin: 0; color: var(--accent); }
+  h2 { font-size: 1.3rem; margin: 44px 0 10px; padding-top: 14px; border-top: 2px solid var(--accent); color: var(--accent); }
+  h2 .num { font-family: ui-monospace, Consolas, monospace; color: var(--muted); margin-right: 8px; }
+  p { margin: 6px 0; }
+  .meta { color: var(--muted); margin: 4px 0 16px; }
+  .big { font-size: 1.15rem; }
+  .row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; margin: 12px 0; }
+  .row img, .trio img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--rule); display: block; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+  .trio figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 4px; text-align: center; }
+  figure { margin: 0; }
+  ol.k { list-style: none; padding: 0; margin: 0; }
+  ol.k li { position: relative; padding: 4px 0 4px 38px; min-height: 30px; }
+  ol.k b.n { position: absolute; left: 0; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--step); color: #111; border: 2px solid #111; font: 700 0.85rem/22px system-ui, sans-serif; text-align: center; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 8px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 6px 0 6px 40px; font-size: 1.05rem; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 4px; width: 28px; height: 28px; border-radius: 6px; background: var(--accent); color: var(--bg); font: 700 0.95rem/28px system-ui, sans-serif; text-align: center; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  .good { color: var(--green); font-weight: 700; }
+  .ok { color: var(--amber); font-weight: 700; }
+  .warn { background: var(--red-bg); border-left: 5px solid var(--red); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+  .warn b { color: var(--red); }
+  .tip { background: var(--panel); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  footer { color: var(--muted); font-size: 0.88rem; margin-top: 44px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  @media (max-width: 600px) {
+    .row { grid-template-columns: 1fr; }
+    .row img { max-width: 240px; margin: 0 auto; }
+    .trio { gap: 6px; }
+  }
+  @media print {
+    body { font-size: 12pt; }
+    main { padding: 0; }
+    h2 { break-before: page; margin-top: 0; }
+    h2.keep { break-before: auto; margin-top: 28px; }
+    .row { grid-template-columns: 190px 1fr; }
+    .row, .trio, table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Σύντομος οδηγός TifysNav</h1>
+  <p class="meta">Τέσσερις σελίδες. Τα υπόλοιπα σου τα λέει η εφαρμογή στην οθόνη. Πλήρες εγχειρίδιο: <a href="index.html">Εγχειρίδιο δοκιμαστών TifysNav</a>. · <a href="../quick.html" hreflang="en">English</a></p>
+
+  <h2 class="keep"><span class="num">1</span>Τι κάνει</h2>
+  <p class="big">Στρέψε το κινητό σε κάτι μακρινό. Μια γραμμή στον χάρτη πηγαίνει ίσια ως εκεί και η εφαρμογή δείχνει τι βρίσκεται πάνω της.</p>
+  <ol class="steps">
+    <li><b>Στόχευσε</b> με την πάνω άκρη του κινητού (ή την κάμερα).</li>
+    <li>Πάτησε <b>FREEZE</b> (πάγωμα) ή ένα <b>κουμπί φωνής</b>. Η γραμμή σταματά.</li>
+    <li>Πάτησε την κάρτα <b>Along line</b>. Το πρώτο της λίστας είναι η καλύτερη εκτίμηση.</li>
+  </ol>
+  <div class="tip"><b>Για μεγαλύτερη ακρίβεια</b> κλείδωσε στον ήλιο, το φεγγάρι, τα αστέρια ή ένα σημείο που γνωρίζεις (lock, σελ. 3). Χωρίς κλείδωμα η πυξίδα μπορεί να πέφτει έξω 10° ή και παραπάνω.</div>
+  <div class="warn"><b>Ποτέ</b> μην κοιτάς τον ήλιο. <b>Ποτέ</b> μη χρησιμοποιείς την εφαρμογή όταν οδηγείς. <b>Μη</b> στρέφεις την κάμερα σε στρατιωτικούς χώρους, θα βρούμε τον μπελά μας.</div>
+
+  <h2><span class="num">2</span>Τα κουμπιά</h2>
+  <div class="row">
+    <figure><img src="../img/screen.jpg" alt="Κύρια οθόνη με αριθμημένα μέρη" width="540" height="1130"></figure>
+    <ol class="k">
+      <li><b class="n">1</b>Κατεύθυνση. Πάτησέ την για έξτρα πληροφορίες.</li>
+      <li><b class="n">2</b><span class="ok">COMPASS</span> = κατά προσέγγιση. <span class="good">Πράσινο</span> = κλειδωμένο, ακριβές.</li>
+      <li><b class="n">3</b>Η γραμμή. Το τόξο γύρω της είναι το σφάλμα.</li>
+      <li><b class="n">4</b>Εσύ.</li>
+      <li><b class="n">5</b>Μενού.</li>
+      <li><b class="n">6</b>Κάμερα (λειτουργία Point).</li>
+      <li><b class="n">7</b>Τι είναι πάνω στη γραμμή.</li>
+      <li><b class="n">8</b>Freeze / Release.</li>
+    </ol>
+  </div>
+  <div class="row">
+    <figure><img src="../img/menu.jpg" alt="Ανοιχτό μενού με αριθμημένα κουμπιά" width="540" height="1130"></figure>
+    <ol class="k">
+      <li><b class="n">1</b>Χρώματα: Day, Dark, Night (κόκκινο).</li>
+      <li><b class="n">2</b>Χάρτης: Google, Satellite, OpenStreetMap.</li>
+      <li><b class="n">3</b>Ο χάρτης με τον βορρά πάνω, ή γυρισμένος προς τα εκεί που κοιτάς.</li>
+      <li><b class="n">4</b>Μήκος γραμμής.</li>
+      <li><b class="n">5</b><b>Lock</b> (κλείδωμα, σελ. 3).</li>
+      <li><b class="n">6</b>Τριγωνισμός: σημάδεψε από δύο σημεία, βρες τη θέση.</li>
+      <li><b class="n">7</b>Ανάγλυφο κατά μήκος της γραμμής.</li>
+      <li><b class="n">8</b>Τι δείχνει ο χάρτης: μέρη, αεροπλάνα, πλοία, αστέρια.</li>
+      <li><b class="n">9</b>Ρυθμίσεις και το ημερολόγιο παρατηρήσεων.</li>
+      <li><b class="n">X</b>Κλείσιμο μενού.</li>
+    </ol>
+  </div>
+
+  <h2><span class="num">3</span>Κλείδωμα: κάνε τη γραμμή ακριβή</h2>
+  <table>
+    <tr><td>Landmark</td><td><span class="good">Το καλύτερο.</span> Βλέπεις κάτι που υπάρχει στον χάρτη (πύργο, κορυφή, φάρο), ιδανικά χιλιόμετρα μακριά.</td></tr>
+    <tr><td>Sun / Moon</td><td><span class="good">Πολύ καλό</span> με καθαρό ουρανό. Όχι μέσα από σύννεφο.</td></tr>
+    <tr><td>Road</td><td>Για συνεπιβάτες, σε ευθύ δρόμο.</td></tr>
+  </table>
+  <p><b>Κλείδωμα σε σημείο αναφοράς:</b></p>
+  <div class="trio">
+    <figure><img src="../img/lockmenu.jpg" alt="Μενού κλειδώματος" width="540" height="1130"><figcaption>1 · Μενού → Lock → Landmark</figcaption></figure>
+    <figure><img src="../img/confirm.jpg" alt="Σημάδι πάνω στο σημείο αναφοράς, Aim at it" width="540" height="1130"><figcaption>2 · Πάτησέ το στον χάρτη → Aim at it</figcaption></figure>
+    <figure><img src="../img/aim.jpg" alt="Οθόνη στόχευσης" width="540" height="1130"><figcaption>3 · Σταυρόνημα πάνω του → Lock now</figcaption></figure>
+  </div>
+  <p>Μετά ακολούθησε το κείμενο πάνω ("pan left", "back to the landmark"). Κλείνει μόνο του.</p>
+  <p><b>Ήλιος ή φεγγάρι:</b> Μενού → Lock → Sun ή Moon, και ακολούθησε το κείμενο πάνω. Κλειδώνει μόνο του.</p>
+  <div class="tip">Το κλείδωμα σιγά σιγά χάνεται. Όταν το ± στην ένδειξη μεγαλώνει, κλείδωσε ξανά.</div>
+
+  <h2><span class="num">4</span>Point και Freeze</h2>
+  <div class="row">
+    <figure><img src="../img/point.jpg" alt="Λειτουργία Point με αριθμημένα μέρη" width="540" height="1130"></figure>
+    <div>
+      <p>Πάτησε το κουμπί <b>κάμερας</b> <b>(7)</b>: κάμερα πάνω, χάρτης κάτω.</p>
+      <ol class="k">
+        <li><b class="n">2</b>Βάλε το σταυρόνημα πάνω στον στόχο. Πάτα ονόματα στην εικόνα.</li>
+        <li><b class="n">4</b>Ζουμ για μακρινά.</li>
+        <li><b class="n">5</b>Freeze.</li>
+        <li><b class="n">3</b>Πλήρης οθόνη.</li>
+      </ol>
+      <p style="margin-top:10px">Μετά το Freeze, ένα μήνυμα προσφέρει <b>Save</b> (στο ημερολόγιο παρατηρήσεων). Πάτα <b>RELEASE</b> ή ένα κουμπί φωνής για ζωντανή γραμμή ξανά.</p>
+    </div>
+  </div>
+
+  <h2 class="keep"><span class="num">5</span>Πες μου</h2>
+  <p class="big">Στείλε στο <a href="mailto:leandrosv.apps@gmail.com">leandrosv.apps@gmail.com</a> ή στην ομάδα των δοκιμαστών, στο Instagram, στο Messenger ή όπου θέλεις:</p>
+  <ol class="steps">
+    <li>Τι έκανες, βήμα βήμα.</li>
+    <li>Τι περίμενες και τι έγινε.</li>
+    <li>Ένα στιγμιότυπο οθόνης (power + κάτω κουμπί φωνής).</li>
+    <li>Μοντέλο κινητού, πόλη και το κείμενο της ένδειξης (π.χ. "COMPASS ±35°").</li>
+  </ol>
+  <p>Πες μου και τι σε μπέρδεψε. Βοηθά όσο κι ένα σφάλμα.</p>
+  <footer>TifysNav από τον Λέανδρο</footer>
+</main>
+</body>
+</html>

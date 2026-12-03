@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>TifysNav bearing</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1d2733;
+    --muted: #5a6675;
+    --rule: #dde3ea;
+    --panel: #f3f6f9;
+    --accent: #0f1e33;
+    --on-accent: #ffffff;
+    --link: #1a5fb4;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1e33;
+      --text: #e6ebf1;
+      --muted: #a3afbd;
+      --rule: #2a3b52;
+      --panel: #16283f;
+      --accent: #e6ebf1;
+      --on-accent: #0f1e33;
+      --link: #8cb8ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 24px; color: var(--accent); }
+  .open {
+    display: block;
+    padding: 18px 16px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+  .detail { margin: 24px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--panel); color: var(--muted); font-size: 0.9rem; }
+  .detail p { margin: 4px 0; }
+  a { color: var(--link); }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TifysNav bearing</h1>
+  <div id="good" hidden>
+    <a class="open" id="open" href="#">Open in TifysNav</a>
+    <div class="detail">
+      <p id="bearing"></p>
+      <p id="point"></p>
+      <p><a id="map" href="#" rel="noopener noreferrer">Where your friend stood, in Google Maps</a></p>
+      <p>Needs the TifysNav app on an Android phone.</p>
+    </div>
+  </div>
+  <p id="bad" hidden>This link is incomplete.</p>
+</main>
+<script>
+(function () {
+  var NUM = "(-?\d{1,10}(?:\.\d{1,10})?)";
+  var m = new RegExp("^#v1," + [NUM, NUM, NUM, NUM, "(\d{1,12})"].join(",") + "$").exec(location.hash);
+  var ok = m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 && +m[3] >= 0 && +m[3] < 360 && +m[4] >= 0 && +m[4] <= 90;
+  if (!ok) { document.getElementById("bad").hidden = false; return; }
+  var payload = location.hash.slice(1);
+  document.getElementById("open").href = "intent://b#" + payload + "#Intent;scheme=tifysnav;package=com.tifysnav;end";
+  document.getElementById("bearing").textContent = "Bearing " + (+m[3]).toFixed(1) + "° (±" + (+m[4]).toFixed(1) + "°)";
+  document.getElementById("point").textContent = "From " + (+m[1]).toFixed(5) + ", " + (+m[2]).toFixed(5);
+  document.getElementById("map").href = "https://www.google.com/maps/search/?api=1&query=" + m[1] + "," + m[2];
+  document.getElementById("good").hidden = false;
+})();
+</script>
+</body>
+</html>

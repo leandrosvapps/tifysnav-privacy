@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εγχειρίδιο δοκιμαστών TifysNav</title>
+<meta name="description" content="Πώς να χρησιμοποιήσεις το TifysNav: βρες τι κοιτάς, κλείδωσε την κατεύθυνση, πάγωμα, ανάγλυφο, τριγωνισμός και λειτουργία Point.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1b2430;
+    --muted: #5b6573;
+    --rule: #dde2e8;
+    --panel: #f3f5f8;
+    --accent: #0f1e33;
+    --link: #1a5fb4;
+    --amber: #b86e00;
+    --amber-bg: #fff4de;
+    --red: #b3261e;
+    --red-bg: #fdeceb;
+    --blue: #1a5fb4;
+    --blue-bg: #e9f1fc;
+    --green: #1e7a3c;
+    --step: #ffb000;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1722;
+      --text: #e4e9ef;
+      --muted: #9ba7b5;
+      --rule: #263445;
+      --panel: #162231;
+      --accent: #e4e9ef;
+      --link: #8cb8ff;
+      --amber: #ffc25a;
+      --amber-bg: #2b2210;
+      --red: #ff8a80;
+      --red-bg: #2e1614;
+      --blue: #8cb8ff;
+      --blue-bg: #13243a;
+      --green: #6fd08f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+  a { color: var(--link); }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0; color: var(--accent); }
+  h2 { font-size: 1.35rem; margin: 56px 0 6px; padding-top: 18px; border-top: 2px solid var(--accent); color: var(--accent); }
+  h2 .num, h3 .num { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); margin-right: 8px; font-weight: 600; }
+  h3 { font-size: 1.08rem; margin: 30px 0 6px; color: var(--accent); }
+  p { margin: 8px 0; }
+  .meta { color: var(--muted); margin: 6px 0 20px; }
+  .lead { font-size: 1.08rem; }
+  .tag { display: inline-block; font: 600 0.72rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; border: 1px solid var(--rule); color: var(--muted); vertical-align: 2px; margin-right: 6px; }
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .levels div { background: var(--panel); border-radius: 10px; padding: 12px 14px; }
+  .levels b { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; letter-spacing: 0.05em; color: var(--muted); }
+  nav.toc { background: var(--panel); border-radius: 12px; padding: 14px 18px; margin: 20px 0; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; }
+  nav.toc li { margin: 3px 0; break-inside: avoid; }
+  nav.toc .num { font-family: ui-monospace, Consolas, monospace; color: var(--muted); display: inline-block; width: 2.2em; }
+  .box { border-left: 5px solid; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .box > b:first-child { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; font-size: 0.82rem; display: block; margin-bottom: 2px; }
+  .warning { border-color: var(--red); background: var(--red-bg); }
+  .warning > b:first-child { color: var(--red); }
+  .caution { border-color: var(--amber); background: var(--amber-bg); }
+  .caution > b:first-child { color: var(--amber); }
+  .note { border-color: var(--blue); background: var(--blue-bg); }
+  .note > b:first-child { color: var(--blue); }
+  .quick { border: 2px solid var(--accent); border-radius: 12px; padding: 14px 18px; margin: 14px 0; }
+  .quick h3 { margin-top: 0; }
+  .quick ol { margin: 6px 0; padding-left: 22px; }
+  .quick li { margin: 4px 0; }
+  .fig { display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: start; margin: 18px 0; }
+  .fig img { width: 270px; height: auto; border-radius: 16px; border: 1px solid var(--rule); display: block; }
+  .fig figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .pair img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--rule); display: block; }
+  .pair figure, .fig figure { margin: 0; }
+  ol.steps { list-style: none; padding: 0; margin: 8px 0; counter-reset: none; }
+  ol.steps > li { position: relative; padding: 6px 0 6px 44px; min-height: 34px; }
+  .k { position: absolute; left: 0; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--step); color: #111; font: 700 0.95rem/30px system-ui, sans-serif; text-align: center; border: 2px solid #111; }
+  .ki { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--step); color: #111; font: 700 0.75rem/20px system-ui, sans-serif; text-align: center; border: 2px solid #111; vertical-align: 1px; }
+  .proc { font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; letter-spacing: 0.06em; color: var(--muted); margin: 18px 0 0; text-transform: uppercase; }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; }
+  .good { color: var(--green); font-weight: 600; }
+  .ok { color: var(--amber); font-weight: 600; }
+  .weak { color: var(--red); font-weight: 600; }
+  details { background: var(--panel); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 6px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  footer { color: var(--muted); font-size: 0.9rem; margin-top: 60px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 1.7rem; }
+    .levels { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    .fig { grid-template-columns: 1fr; gap: 10px; }
+    .fig img { width: min(270px, 100%); margin: 0 auto; }
+    .pair { grid-template-columns: 1fr 1fr; gap: 8px; }
+  }
+  @media print {
+    h2 { break-before: page; }
+    .fig, .box, .quick, table { break-inside: avoid; }
+    details { display: block; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Εγχειρίδιο δοκιμαστών TifysNav</h1>
+  <p class="meta">Για την κλειστή δοκιμή · έκδοση 0.1 · 1 Δεκεμβρίου 2026 · Βιάζεσαι; Διάβασε τον τετρασέλιδο <a href="quick.html">Σύντομο οδηγό TifysNav</a>. · <a href="../index.html" hreflang="en">English</a></p>
+  <p class="lead">Το TifysNav σχεδιάζει στον χάρτη μια γραμμή προς την ακριβή κατεύθυνση που δείχνει το κινητό σου. Στρέψε το κινητό σε ένα βουνό, μια πόλη, μια εκκλησία ή ένα νησί, και η γραμμή στον χάρτη πηγαίνει ίσια ως εκεί, ώστε να μάθεις τι κοιτάς.</p>
+
+  <h3>Πώς να διαβάσεις αυτό το εγχειρίδιο</h3>
+  <p>Όπως ένα εγχειρίδιο αεροσκάφους, κάθε θέμα έχει τρία επίπεδα. Διάβασε το πρώτο επίπεδο και μπορείς ήδη να χρησιμοποιήσεις την εφαρμογή. Πήγαινε βαθύτερα μόνο όταν το χρειαστείς.</p>
+  <div class="levels">
+    <div><b>ΕΠΙΠΕΔΟ 1 · ΓΡΗΓΟΡΑ</b>Μια σύντομη λίστα ελέγχου σε πλαίσιο. Αρκεί για να κάνεις τη δουλειά.</div>
+    <div><b>ΕΠΙΠΕΔΟ 2 · ΔΙΑΔΙΚΑΣΙΑ</b>Αριθμημένα βήματα. Οι αριθμοί αντιστοιχούν στους κίτρινους κύκλους στο στιγμιότυπο δίπλα τους.</div>
+    <div><b>ΕΠΙΠΕΔΟ 3 · ΛΕΠΤΟΜΕΡΕΙΕΣ</b>Σημειώσεις, προσοχές και το γιατί, διπλωμένα κάτω από το «Περισσότερα».</div>
+  </div>
+  <div class="box warning"><b>ΠΡΟΕΙΔΟΠΟΙΗΣΗ</b>Μια προειδοποίηση σε προστατεύει από τραυματισμό.</div>
+  <div class="box caution"><b>ΠΡΟΣΟΧΗ</b>Μια προσοχή προστατεύει το αποτέλεσμα: αν την παραλείψεις, η γραμμή μπορεί να είναι λάθος.</div>
+  <div class="box note"><b>ΣΗΜΕΙΩΣΗ</b>Μια σημείωση είναι χρήσιμο να την ξέρεις.</div>
+
+  <nav class="toc" aria-label="Περιεχόμενα">
+    <b>Περιεχόμενα</b>
+    <ol>
+      <li><span class="num">0</span><a href="#safety">Πρώτα η ασφάλεια</a></li>
+      <li><span class="num">1</span><a href="#quick">Γρήγορο ξεκίνημα</a></li>
+      <li><span class="num">2</span><a href="#screen">Η κύρια οθόνη</a></li>
+      <li><span class="num">3</span><a href="#menu">Το πλαϊνό μενού</a></li>
+      <li><span class="num">4</span><a href="#find">Βρες τι κοιτάς</a></li>
+      <li><span class="num">5</span><a href="#locks">Κλειδώματα: ακριβής γραμμή</a></li>
+      <li><span class="num">6</span><a href="#point">Λειτουργία Point (κάμερα)</a></li>
+      <li><span class="num">7</span><a href="#freeze">Πάγωμα (Freeze)</a></li>
+      <li><span class="num">8</span><a href="#headingup">Χάρτης προς τα εκεί που κοιτάς (heading-up)</a></li>
+      <li><span class="num">9</span><a href="#terrain">Ανάγλυφο (Terrain)</a></li>
+      <li><span class="num">10</span><a href="#triangulate">Τριγωνισμός</a></li>
+      <li><span class="num">11</span><a href="#layers">Τι δείχνει ο χάρτης: αεροπλάνα, πλοία, ουρανός</a></li>
+      <li><span class="num">12</span><a href="#drawer">Το συρτάρι λεπτομερειών</a></li>
+      <li><span class="num">13</span><a href="#look">Χρώματα και χάρτες</a></li>
+      <li><span class="num">14</span><a href="#log">Ημερολόγιο παρατηρήσεων</a></li>
+      <li><span class="num">15</span><a href="#settings">Ρυθμίσεις</a></li>
+      <li><span class="num">16</span><a href="#trouble">Όταν κάτι πάει στραβά</a></li>
+      <li><span class="num">17</span><a href="#report">Τι να μου αναφέρεις</a></li>
+    </ol>
+  </nav>
+
+  <!-- 0 -->
+  <h2 id="safety"><span class="num">0</span>Πρώτα η ασφάλεια</h2>
+  <div class="box warning"><b>ΠΡΟΕΙΔΟΠΟΙΗΣΗ · Ο ΗΛΙΟΣ</b>Ποτέ μην κοιτάς τον ήλιο, ούτε απευθείας ούτε μέσα από το ζουμ της κάμερας. Για το κλείδωμα στον ήλιο, κοίτα μόνο την οθόνη του κινητού.</div>
+  <div class="box warning"><b>ΠΡΟΕΙΔΟΠΟΙΗΣΗ · ΟΔΗΓΗΣΗ</b>Ποτέ μη χρησιμοποιείς την εφαρμογή όταν οδηγείς. Το κλείδωμα στον δρόμο είναι για συνεπιβάτες.</div>
+  <div class="box warning"><b>ΠΡΟΕΙΔΟΠΟΙΗΣΗ · ΣΤΡΑΤΙΩΤΙΚΟΙ ΧΩΡΟΙ</b>Μη στρέφεις την κάμερα, ούτε χρησιμοποιείς το κλείδωμα σε αεροπλάνο, κοντά σε στρατόπεδα, στρατιωτικά αεροδρόμια ή ναυτικές βάσεις. Η φωτογράφισή τους είναι παράνομη σε πολλές χώρες, θα βρούμε τον μπελά μας.</div>
+  <div class="box caution"><b>ΠΡΟΣΟΧΗ · ΟΧΙ ΓΙΑ ΠΛΟΗΓΗΣΗ</b>Το TifysNav είναι για να μάθεις τι βλέπεις. Μην το χρησιμοποιείς για πλοήγηση σκάφους, αεροπλάνου ή πεζοπορίας σε κακές συνθήκες.</div>
+
+  <!-- 1 -->
+  <h2 id="quick"><span class="num">1</span>Γρήγορο ξεκίνημα</h2>
+  <div class="quick">
+    <h3><span class="tag">Επίπεδο 1</span>Τα πρώτα πέντε λεπτά</h3>
+    <ol>
+      <li>Άνοιξε το TifysNav και επέτρεψε την <b>τοποθεσία</b>. Επέτρεψε την <b>κάμερα</b> όταν σου ζητηθεί (χρειάζεται για τα κλειδώματα και τη λειτουργία Point).</li>
+      <li>Βγες έξω, μακριά από αυτοκίνητα, μεταλλικά κάγκελα και κτίρια από χάλυβα.</li>
+      <li>Κούνησε το κινητό αργά σε σχήμα 8 μερικές φορές. Έτσι βαθμονομείται η πυξίδα.</li>
+      <li>Κράτα το κινητό οριζόντια, με την πάνω άκρη προς κάτι μακρινό. Η μπλε γραμμή στον χάρτη δείχνει προς την ίδια κατεύθυνση.</li>
+      <li>Πάτησε την κάρτα <b>Along line</b> (κατά μήκος της γραμμής) κάτω για να δεις τι βρίσκεται πάνω στη γραμμή.</li>
+      <li>Για πολύ πιο ακριβή γραμμή, κάνε ένα <b>κλείδωμα</b> (ενότητα 5). Το <b>κλείδωμα σε σημείο αναφοράς</b> (Landmark) είναι το πιο αξιόπιστο.</li>
+    </ol>
+  </div>
+  <details>
+    <summary>Περισσότερα: πώς κρατάς το κινητό</summary>
+    <p><b>Οριζόντια</b> (σαν δίσκο): η γραμμή ακολουθεί την πάνω άκρη του κινητού. Καλό για τον χάρτη.</p>
+    <p><b>Όρθιο</b> (σαν να βγάζεις φωτογραφία): η γραμμή ακολουθεί την πίσω κάμερα. Καλό για τη λειτουργία Point και τα κλειδώματα. Η εφαρμογή αλλάζει μόνη της ανάμεσα στα δύο, χωρίς άλμα.</p>
+    <p>Το σκιασμένο <b>τόξο</b> γύρω από τη γραμμή δείχνει πόσο σίγουρη είναι η εφαρμογή. Στενό τόξο σημαίνει ακριβή γραμμή· φαρδύ σημαίνει «κάπου εδώ μέσα».</p>
+  </details>
+
+  <!-- 2 -->
+  <h2 id="screen"><span class="num">2</span>Η κύρια οθόνη</h2>
+  <div class="fig">
+    <figure><img src="../img/screen.jpg" alt="Κύρια οθόνη με οκτώ αριθμημένα μέρη επισημασμένα" width="540" height="1130" loading="lazy"><figcaption>Η οθόνη του χάρτη, χρώματα Dark.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Ταινία κατεύθυνσης.</b> Η κατεύθυνση που δείχνει το κινητό, σε μοίρες από τον γεωγραφικό βορρά (0 = βορράς, 90 = ανατολή). Πάτησέ την για έξτρα πληροφορίες (<a href="#drawer">συρτάρι λεπτομερειών</a>).</li>
+        <li><span class="k">2</span><b>Ένδειξη κατεύθυνσης.</b> Από πού έρχεται η κατεύθυνση και πόσο καλή είναι. <span class="ok">COMPASS ±35°</span> (πορτοκαλί) σημαίνει χωρίς κλείδωμα: η γραμμή μπορεί να πέφτει πολύ έξω. <span class="good">SUN ±1.2°</span> (πράσινο) σημαίνει κλειδωμένο, εδώ στον ήλιο.</li>
+        <li><span class="k">3</span><b>Η γραμμή και το τόξο της.</b> Η γραμμή φτάνει στο μήκος που ορίζεις στο πλαϊνό μενού, με σημάδια απόστασης. Το τόξο είναι το σφάλμα.</li>
+        <li><span class="k">4</span><b>Εσύ.</b> Η θέση σου από το GPS.</li>
+        <li><span class="k">5</span><b>Πλαϊνό μενού.</b> Ανοίγει τα εργαλεία (<a href="#menu">ενότητα 3</a>).</li>
+        <li><span class="k">6</span><b>Κάμερα.</b> Ανοίγει και κλείνει τη <a href="#point">λειτουργία Point</a>.</li>
+        <li><span class="k">7</span><b>Κάρτα Along line.</b> Τι βρίσκεται πάνω στη γραμμή. Πάτησέ την για να ανοίξει η λίστα (<a href="#find">ενότητα 4</a>).</li>
+        <li><span class="k">8</span><b>FREEZE</b> (πάγωμα). Κρατά τη γραμμή ακίνητη για να κατεβάσεις το κινητό και να τη διαβάσεις (<a href="#freeze">ενότητα 7</a>).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="menu"><span class="num">3</span>Το πλαϊνό μενού</h2>
+  <div class="fig">
+    <figure><img src="../img/menu.jpg" alt="Ανοιχτό πλαϊνό μενού, κάθε κουμπί αριθμημένο" width="540" height="1130" loading="lazy"><figcaption>Πάτησε <span class="mono">···</span> για να ανοίξει, <span class="mono">✕</span> για να κλείσει.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Χρώματα.</b> Εναλλάσσει Day, Dark και Night (κόκκινο, για να μη χάνουν τα μάτια σου την προσαρμογή στο σκοτάδι).</li>
+        <li><span class="k">2</span><b>Χάρτης.</b> Εναλλάσσει χάρτη Google, δορυφορική Google και OpenStreetMap.</li>
+        <li><span class="k">3</span><b>Βορράς πάνω ή χάρτης γυρισμένος προς τα εκεί που κοιτάς.</b> Δες την <a href="#headingup">ενότητα 8</a>.</li>
+        <li><span class="k">4</span><b>Μήκος γραμμής.</b> Εναλλάσσει 1, 5, 10, 20, 100 και 200 km.</li>
+        <li><span class="k">5</span><b>Κλείδωμα.</b> Ανοίγει το μενού κλειδώματος (<a href="#locks">ενότητα 5</a>). Φαίνεται τονισμένο όσο κρατά ένα κλείδωμα.</li>
+        <li><span class="k">6</span><b>Τριγωνισμός.</b> Δες την <a href="#triangulate">ενότητα 10</a>.</li>
+        <li><span class="k">7</span><b>Ανάγλυφο.</b> Το προφίλ του εδάφους κατά μήκος της γραμμής (<a href="#terrain">ενότητα 9</a>).</li>
+        <li><span class="k">8</span><b>Τι δείχνει ο χάρτης.</b> Διάλεξε τι φαίνεται: πόλεις, κορυφές, σημεία αναφοράς, ακτή, αεροπλάνα, πλοία, ουρανός (<a href="#layers">ενότητα 11</a>).</li>
+        <li><span class="k">9</span><b>Ρυθμίσεις.</b> Δες την <a href="#settings">ενότητα 15</a>.</li>
+        <li><span class="k">X</span><b>Κλείσιμο.</b></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="find"><span class="num">4</span>Βρες τι κοιτάς</h2>
+  <div class="quick">
+    <h3><span class="tag">Επίπεδο 1</span>Λίστα ελέγχου</h3>
+    <ol>
+      <li>Στρέψε το κινητό στον στόχο (οριζόντια, ή όρθιο με την κάμερα).</li>
+      <li>Πάτησε <b>FREEZE</b> (ή ένα κουμπί φωνής) για να κρατήσεις τη γραμμή.</li>
+      <li>Πάτησε την κάρτα <b>Along line</b>. Το πρώτο της λίστας <b>Likely</b> (πιθανότερα) είναι η καλύτερη εκτίμηση της εφαρμογής.</li>
+      <li>Πάτησε μια γραμμή της λίστας για να σημειωθεί στον χάρτη· πάτησε <span class="mono">ⓘ</span> για την κάρτα της.</li>
+    </ol>
+  </div>
+  <p class="proc">Διαδικασία · η λίστα Along</p>
+  <div class="fig">
+    <figure><img src="../img/along.jpg" alt="Η λίστα Along this line, με τις επιλογές ταξινόμησης και φίλτρου επισημασμένες" width="540" height="1130" loading="lazy"><figcaption>Τα ονόματα των τόπων είναι θολωμένα σε αυτή την εικόνα.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Ταξινόμηση.</b> Το <b>Likely</b> (προεπιλογή) βάζει πρώτο αυτό που πιθανότατα κοιτάς: μέρη που ταιριάζουν στη γραμμή, είναι γνωστά, αρκετά μεγάλα για να φαίνονται και δεν κρύβονται πίσω από λόφους. Το <b>Nearest</b> (πλησιέστερα) ταξινομεί κατά απόσταση. Το <b>On line</b> (πάνω στη γραμμή) ταξινομεί κατά το πόσο κοντά είναι στην ακριβή κατεύθυνση.</li>
+        <li><span class="k">2</span><b>Φίλτρο</b> ανά είδος: πόλεις, νερό και ακτή, σημεία αναφοράς, κορυφές. Πάτησε ξανά για να το καθαρίσεις.</li>
+        <li><span class="k">3</span><b>Μια γραμμή της λίστας</b>: όνομα, είδος, πόσο απέχει στο πλάι της γραμμής, απόσταση από σένα. Πάτησέ τη για να σημειωθεί στον χάρτη και στην κάμερα. Όσα κρύβει το ανάγλυφο είναι γκριζαρισμένα και έρχονται μετά τα ορατά.</li>
+        <li><span class="k">4</span><b>Λεπτομέρειες</b>: ανοίγει την κάρτα του τόπου.</li>
+      </ol>
+      <p>Το πεδίο αναζήτησης πάνω βρίσκει έναν τόπο με το όνομά του κατά μήκος της γραμμής.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <figure><img src="../img/card.jpg" alt="Κάρτα τόπου με φωτογραφία, περιγραφή και κουμπιά" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Το <b>Show on map</b> (δείξε στον χάρτη) σημειώνει τον τόπο· το <b>Wikipedia</b> ανοίγει το άρθρο του στον browser.</li>
+        <li><span class="k">2</span><b>Πηγές.</b> Από πού προέρχονται το κείμενο και η φωτογραφία. Πάτησε την πηγή της φωτογραφίας για να δεις τη σελίδα της.</li>
+      </ol>
+      <div class="box note"><b>ΣΗΜΕΙΩΣΗ</b>Μια γραμμή που λέει "223 m right" βρίσκεται 223 m δεξιά της γραμμής. Με κατεύθυνση πυξίδας (±35°) ταιριάζουν πολλά μέρη· με κλείδωμα μόνο λίγα, και η λίστα γίνεται πολύ πιο εύστοχη. <b>Κλείδωσε πρώτα για την καλύτερη λίστα.</b></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="locks"><span class="num">5</span>Κλειδώματα: ακριβής γραμμή</h2>
+  <p>Η πυξίδα ενός κινητού συχνά πέφτει έξω 5° έως 30°, και στα 50 km τα 10° είναι σχεδόν 9 km στο πλάι. Ένα <b>κλείδωμα</b> διορθώνει την κατεύθυνση με βάση κάτι που η κατεύθυνσή του είναι ακριβώς γνωστή: ένα σημείο αναφοράς στον χάρτη, τον ήλιο, το φεγγάρι, τον δρόμο όπου κινείσαι, ή τον ορίζοντα και τα αστέρια. Μετά το κλείδωμα η ένδειξη γίνεται <span class="good">πράσινη</span> και το τόξο στενεύει σε περίπου 1°.</p>
+
+  <h3><span class="tag">Επίπεδο 1</span>Ποιο κλείδωμα να διαλέξεις</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Κλείδωμα</th><th>Χρησιμοποίησέ το όταν</th><th>Πόσο καλό</th><th>Απόφυγέ το όταν</th></tr></thead>
+      <tbody>
+        <tr><td>Landmark</td><td>Βλέπεις κάτι που βρίσκεις και στον χάρτη: έναν πύργο, ένα τζαμί ή μια εκκλησία, μια κορυφή, έναν φάρο, ένα ακρωτήρι. Μέρα ή νύχτα.</td><td><span class="good">Το καλύτερο και πιο αξιόπιστο.</span> Περίπου ±1°, καλύτερο όσο πιο μακριά είναι το σημείο (τουλάχιστον 200 m, ιδανικά αρκετά km).</td><td>Δεν είσαι σίγουρος ποιο σημείο του χάρτη είναι.</td></tr>
+        <tr><td>Sun</td><td>Ο ήλιος φαίνεται καθαρά, δίσκος με κοφτές άκρες, περίπου 3° έως 70° πάνω από τον ορίζοντα.</td><td><span class="good">Πολύ καλό</span> με καθαρό ουρανό, περίπου ±1°.</td><td>Λεπτό σύννεφο ή καταχνιά γύρω από τον ήλιο: η λάμψη το ξεγελά.</td></tr>
+        <tr><td>Moon</td><td>Το φεγγάρι είναι πάνω από τον ορίζοντα και καθαρό, ακόμη και ως ημισέληνος.</td><td><span class="good">Πολύ καλό.</span> Περίπου ±0.7° σε δοκιμές πεδίου.</td><td>Το φεγγάρι είναι πίσω από σύννεφο.</td></tr>
+        <tr><td>Road</td><td>Είσαι <b>συνεπιβάτης</b>, σε ευθύ δρόμο με 18 km/h ή περισσότερο.</td><td><span class="ok">Καλό</span> όσο ο δρόμος είναι ευθύς.</td><td>Στροφές, κυκλικοί κόμβοι, περπάτημα.</td></tr>
+        <tr><td>Ορίζοντας (αυτόματο)</td><td>Λειτουργία Point, με πραγματικούς λόφους ή βουνά στον ορίζοντα.</td><td><span class="ok">Δουλεύει μόνο με έντονο ανάγλυφο.</span></td><td>Επίπεδος ορίζοντας θάλασσας και ταράτσες πόλης (τα δεδομένα υψομέτρου δεν έχουν κτίρια).</td></tr>
+        <tr><td>Αστέρια (αυτόματο)</td><td>Λειτουργία Point τη νύχτα, σκοτεινός ουρανός, ρυθμιστικό Light τέρμα πάνω.</td><td><span class="weak">Πειραματικό.</span> Σπάνια πετυχαίνει ακόμη.</td><td>Φώτα πόλης, φωτεινό φεγγάρι κοντά.</td></tr>
+        <tr><td>Σκηνή (αυτόματο)</td><td>Μετά από κλείδωμα σε λειτουργία Point, όταν ξανακοιτάς την ίδια θέα.</td><td><span class="ok">Κρατά ένα κλείδωμα φρέσκο</span> αθόρυβα.</td><td>Η θέα έχει αλλάξει ή έχει πια σκοτεινιάσει.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box note"><b>ΣΗΜΕΙΩΣΗ · ΠΡΑΚΤΙΚΟΣ ΚΑΝΟΝΑΣ</b>Βλέπεις γνωστό σημείο αναφοράς; Διάλεξε <b>Landmark</b>. Ήλιος ή φεγγάρι καθαρά; Χρησιμοποίησέ τα. Αλλιώς μείνε στην πυξίδα και θεώρησε τη γραμμή ενδεικτική.</div>
+
+  <p class="proc">Διαδικασία · άνοιγμα του μενού κλειδώματος</p>
+  <div class="fig">
+    <figure><img src="../img/lockmenu.jpg" alt="Μενού κλειδώματος με Landmark, Sun, Moon και Road" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Άνοιξε το πλαϊνό μενού και πάτησε το κουμπί <b>κλειδώματος</b> (το τετράγωνο με την τελεία).</li>
+        <li><span class="k">L</span><b>Landmark</b> (σημείο αναφοράς): 5.1 παρακάτω.</li>
+        <li><span class="k">S</span><b>Sun</b> (ήλιος): 5.2.</li>
+        <li><span class="k">M</span><b>Moon</b> (φεγγάρι): 5.2.</li>
+        <li><span class="k">R</span><b>Road (while driving)</b> (δρόμος, εν κινήσει): 5.3. Μένει γκρίζο μέχρι να κινείσαι αρκετά γρήγορα σε ευθεία.</li>
+      </ol>
+      <p>Όσο κρατά ένα κλείδωμα, το μενού δείχνει και το <b>Back to compass</b> (πίσω στην πυξίδα), που ακυρώνει το κλείδωμα.</p>
+    </div>
+  </div>
+
+  <h3><span class="num">5.1</span>Κλείδωμα σε σημείο αναφοράς</h3>
+  <div class="quick">
+    <h3><span class="tag">Επίπεδο 1</span>Λίστα ελέγχου</h3>
+    <ol>
+      <li>Μενού κλειδώματος → <b>Landmark</b>.</li>
+      <li>Πάτησε το σημείο αναφοράς στον χάρτη. Έλεγξε ότι το ροζ σημάδι είναι ακριβώς πάνω του → <b>Aim at it</b> (στόχευσέ το).</li>
+      <li>Κράτα το κινητό όρθιο. Βάλε το σταυρόνημα ακριβώς πάνω στο σημείο, κάνε ζουμ για έλεγχο, μείνε ακίνητος → <b>Lock now</b> (κλείδωσε τώρα).</li>
+      <li>Μετά στρίψε αργά αριστερά και δεξιά όπως λέει η οθόνη, και γύρνα πίσω. Έτσι αποθηκεύει όψεις για αργότερα.</li>
+    </ol>
+  </div>
+  <p class="proc">Διαδικασία</p>
+  <div class="pair">
+    <figure><img src="../img/pick.jpg" alt="Μήνυμα: πάτησε το σημείο αναφοράς στον χάρτη" width="540" height="1130" loading="lazy"></figure>
+    <figure><img src="../img/confirm.jpg" alt="Ροζ σημάδι στον χάρτη και το κουμπί Aim at it" width="540" height="1130" loading="lazy"></figure>
+  </div>
+  <ol class="steps">
+    <li><span class="k">1</span>Μόλις διαλέξεις <b>Landmark</b>, το μήνυμα λέει <i>Tap your landmark on the map</i> (πάτησε το σημείο αναφοράς στον χάρτη). Μεγέθυνε τον χάρτη και πάτησε ακριβώς αυτό που βλέπεις: τον πύργο, την κορυφή, την άκρη του ακρωτηριού.</li>
+    <li><span class="k">2</span>Εμφανίζεται ένα ροζ <b>σημάδι-ρόμβος</b>, με την απόσταση και το πόσο καλό θα είναι το κλείδωμα ("47 km away · locks to about ±1.0°"). Αν είναι σωστό, πάτησε <b>Aim at it</b>. Αν όχι, πάτησε ξανά στον χάρτη ή <b>Cancel</b> (ακύρωση).</li>
+  </ol>
+  <div class="fig">
+    <figure><img src="../img/aim.jpg" alt="Οθόνη στόχευσης με οδηγία, σταυρόνημα, ζουμ και Lock now" width="540" height="1130" loading="lazy"><figcaption>Η οθόνη στόχευσης. Εδώ η κάμερα κοιτά το γραφείο, γι' αυτό η εικόνα είναι μαύρη.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Διάβασε την πάνω γραμμή.</b> Σου λέει τι να κάνεις μετά: "Hold the phone upright" (κράτα το κινητό όρθιο), μετά "Put the crosshair exactly on the landmark, hold still, then tap Lock" (σταυρόνημα ακριβώς πάνω στο σημείο, μείνε ακίνητος, πάτα Lock).</li>
+        <li><span class="k">2</span><b>Σταυρόνημα.</b> Βάλε την κεντρική του τελεία ακριβώς πάνω στο σημείο αναφοράς.</li>
+        <li><span class="k">3</span><b>Zoom</b>: μεγέθυνε για να ελέγξεις τη στόχευση. Το <b>Light</b> κάνει την εικόνα φωτεινότερη ή σκοτεινότερη.</li>
+        <li><span class="k">4</span><b>Lock now.</b> Μείνε ακίνητος και πάτησε. Το κινητό δονείται και γωνιακές αγκύλες κλείνουν γύρω από το σημείο.</li>
+      </ol>
+      <p><b>Μετά το κλείδωμα</b>, η οθόνη κάνει σμίκρυνση και λέει "Locked. Pan slowly 15° left to save views around it" (στρίψε αργά 15° αριστερά για να αποθηκευτούν όψεις γύρω του). Το σημείο αναφοράς κρατά ένα <b>σημάδι-ρόμβο</b> ενωμένο με το σταυρόνημα με συνεχή γραμμή. Στρίψε αργά προς τη μία πλευρά, μετά την άλλη, και πίσω στο σημείο. Ένα ελαφρύ τικ σημαίνει ότι αποθηκεύτηκε μια όψη. Η οθόνη κλείνει μόνη της.</p>
+    </div>
+  </div>
+  <details>
+    <summary>Περισσότερα: για ένα καλό κλείδωμα σε σημείο αναφοράς</summary>
+    <ul>
+      <li><b>Όσο πιο μακριά, τόσο καλύτερα.</b> Ένα λάθος στόχευσης λίγων μέτρων μετρά πολύ λιγότερο στα 20 km απ' ό,τι στα 500 m. Η εφαρμογή δεν δέχεται σημεία πιο κοντά από 200 m.</li>
+      <li><b>Διάλεξε κάτι αιχμηρό.</b> Έναν μιναρέ, έναν ιστό, έναν φάρο ή μια κορυφή. Όχι «τη μέση εκείνης της πόλης».</li>
+      <li><b>Έλεγξε το σημάδι στον χάρτη.</b> Τα περισσότερα κακά κλειδώματα έρχονται από πάτημα μερικές εκατοντάδες μέτρα δίπλα. Μεγέθυνε τον χάρτη τέρμα, ή χρησιμοποίησε Satellite.</li>
+      <li><b>Μείνε ακίνητος όταν πατάς Lock now.</b> Στήριξε τους αγκώνες κάπου αν μπορείς.</li>
+      <li><b>Κάνε το στρίψιμο.</b> Οι όψεις που αποθηκεύει επιτρέπουν στην εφαρμογή να ξανακλειδώνει αθόρυβα αργότερα στη λειτουργία Point (κλείδωμα σκηνής).</li>
+      <li><b>Κινείσαι;</b> Σε πλοίο ή λεωφορείο το κλείδωμα χάνεται πιο γρήγορα. Κλείδωνε ξανά πιο συχνά.</li>
+    </ul>
+  </details>
+
+  <h3><span class="num">5.2</span>Κλείδωμα σε ήλιο και φεγγάρι</h3>
+  <div class="quick">
+    <h3><span class="tag">Επίπεδο 1</span>Λίστα ελέγχου</h3>
+    <ol>
+      <li>Μενού κλειδώματος → <b>Sun</b> ή <b>Moon</b>.</li>
+      <li>Κράτα το κινητό όρθιο και γείρε το προς τα πάνω, προς τον ήλιο ή το φεγγάρι. <b>Κοίτα μόνο την οθόνη.</b></li>
+      <li>Όταν εμφανιστεί ένας πράσινος κύκλος πάνω του, φέρ' τον στη μέση και <b>κράτα σταθερά</b>. Κλειδώνει μόνο του.</li>
+      <li>Αν δεν τον βρίσκει αλλά εσύ τον βλέπεις, κεντράρισέ τον με το μάτι και πάτησε <b>Lock now</b>.</li>
+    </ol>
+  </div>
+  <div class="fig">
+    <figure><img src="../img/skyaim.jpg" alt="Οθόνη στόχευσης ήλιου ή φεγγαριού" width="540" height="1130" loading="lazy"><figcaption>Εδώ το φεγγάρι είναι κάτω από τον ορίζοντα, και η οθόνη το λέει.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Ακολούθησε την πάνω γραμμή.</b> Σου λέει πού να κοιτάξεις ("Tilt the camera up to the sun, about 34° above the horizon"), μετά "Found the sun. Move left to zoom in", μετά "Hold steady. It will lock by itself." (κράτα σταθερά, θα κλειδώσει μόνο του).</li>
+        <li><span class="k">2</span>Τα <b>Zoom και Light</b> συνήθως ρυθμίζονται μόνα τους για τον ήλιο. Άφησέ τα.</li>
+        <li><span class="k">3</span>Το <b>Lock now</b> είναι η εφεδρική λύση όταν δεν βρίσκει τον δίσκο.</li>
+      </ol>
+      <div class="box warning"><b>ΠΡΟΕΙΔΟΠΟΙΗΣΗ</b>Ποτέ μην κοιτάς τον ήλιο, ούτε μέσα από το ζουμ. Κοίτα την οθόνη.</div>
+      <div class="box caution"><b>ΠΡΟΣΟΧΗ</b>Το "That bright spot isn't where the sun should be" σημαίνει ότι βρήκε μια αντανάκλαση, μια λάμπα ή λάμψη σύννεφου. Μην επιμένεις να κλειδώσεις εκεί.</div>
+    </div>
+  </div>
+
+  <h3><span class="num">5.3</span>Κλείδωμα στον δρόμο</h3>
+  <ol class="steps">
+    <li><span class="k">1</span><b>Μόνο για συνεπιβάτες.</b> Κράτα το κινητό με τον ίδιο τρόπο όλη την ώρα (για παράδειγμα οριζόντια στα πόδια σου, με την πάνω άκρη μπροστά).</li>
+    <li><span class="k">2</span>Σε ευθύ δρόμο, με 18 km/h ή περισσότερο, άνοιξε το μενού κλειδώματος. Όταν το <b>Road (while driving)</b> δεν είναι πια γκρίζο, πάτησέ το.</li>
+    <li><span class="k">3</span>Η κατεύθυνση ορίζεται από την πορεία σου στο GPS. Μένει καλή όσο κρατάς το κινητό ακίνητο μέσα στο όχημα.</li>
+  </ol>
+
+  <h3><span class="num">5.4</span>Αυτόματα κλειδώματα (λειτουργία Point)</h3>
+  <p>Όσο είναι ανοιχτή η <a href="#point">λειτουργία Point</a>, η εφαρμογή προσπαθεί και μόνη της να κλειδώσει. Ένα σύντομο μήνυμα δείχνει πότε πετυχαίνει, για παράδειγμα "Locked on the skyline · ±0.8°", "Re-locked on the moon" ή "Scene match · line was +0.6° off".</p>
+  <ul>
+    <li><b>Ορίζοντας:</b> χρειάζεται πραγματικούς λόφους ή βουνά στην εικόνα. Επίπεδος ορίζοντας θάλασσας και στέγες πόλης δεν δουλεύουν.</li>
+    <li><b>Αστέρια:</b> τη νύχτα, σε σκοτεινό μέρος, με το <b>Light</b> τέρμα πάνω. Όταν δεις το μήνυμα "For the star lock, turn Light up to the top", κάνε το.</li>
+    <li><b>Σκηνή:</b> μετά από κλείδωμα σε σημείο αναφοράς με στρίψιμο, όταν ξανακοιτάς την ίδια θέα το κλείδωμα μένει φρέσκο.</li>
+  </ul>
+
+  <h3><span class="num">5.5</span>Πόσο κρατά ένα κλείδωμα</h3>
+  <p>Μετά το κλείδωμα, το γυροσκόπιο του κινητού κρατά την κατεύθυνση. Με το <b>ARCore</b> ενεργό (Ρυθμίσεις, ενεργό από προεπιλογή όπου υποστηρίζεται) μένει σταθερή όσο τρέχει η κάμερα. Χωρίς την κάμερα το γυροσκόπιο σιγά σιγά ολισθαίνει, οπότε το ± στην ένδειξη μεγαλώνει με τα λεπτά. <b>Κλείδωσε ξανά όταν το ± έχει μεγαλώσει, μετά από λίγα λεπτά, ή αφού έχεις μετακινηθεί αρκετά.</b> Η ηλικία του κλειδώματος φαίνεται στο <a href="#drawer">συρτάρι λεπτομερειών</a>.</p>
+  <details>
+    <summary>Περισσότερα: γιατί χάνονται τα κλειδώματα</summary>
+    <p>Ένα γυροσκόπιο μετρά περιστροφή, όχι κατεύθυνση. Το μικρό του σφάλμα αθροίζεται, στο κινητό δοκιμών από 0.04° έως 0.3° το δευτερόλεπτο, οπότε ένα κλείδωμα που μένει μόνο του δέκα λεπτά μπορεί να πέφτει έξω αρκετές μοίρες. Οι μέθοδοι με κάμερα (ARCore και κλείδωμα σκηνής) το διορθώνουν· η πυξίδα μόνη της δεν μπορεί.</p>
+  </details>
+
+  <!-- 6 -->
+  <h2 id="point"><span class="num">6</span>Λειτουργία Point (κάμερα)</h2>
+  <p>Η λειτουργία Point χωρίζει την οθόνη: κάμερα πάνω, χάρτης κάτω. Στόχευσε με το σταυρόνημα· η γραμμή στον χάρτη ακολουθεί την κάμερα. Αεροπλάνα, πλοία, τόποι και ουράνια σώματα σημειώνονται με ετικέτες πάνω στην εικόνα.</p>
+  <div class="fig">
+    <figure><img src="../img/point.jpg" alt="Λειτουργία Point: κάμερα πάνω, χάρτης κάτω" width="540" height="1130" loading="lazy"><figcaption>Εδώ η κάμερα κοιτά το γραφείο, γι' αυτό η εικόνα είναι μαύρη.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Ταινία.</b> Η κατεύθυνση της κάμερας.</li>
+        <li><span class="k">2</span><b>Σταυρόνημα.</b> Στόχευσε με το κέντρο του αυτό που θέλεις να αναγνωρίσεις. Πάτησε μια ετικέτα στην εικόνα για να την επιλέξεις.</li>
+        <li><span class="k">3</span><b>Πλήρης οθόνη.</b> Η κάμερα γεμίζει την οθόνη.</li>
+        <li><span class="k">4</span><b>Zoom και Light.</b> Μεγέθυνε για μακρινά· το Light φωτίζει σκοτεινές σκηνές.</li>
+        <li><span class="k">5</span><b>FREEZE.</b> Κρατά τη γραμμή.</li>
+        <li><span class="k">6</span><b>Μηνύματα</b> από τα αυτόματα κλειδώματα.</li>
+        <li><span class="k">7</span><b>Κουμπί κάμερας</b> (τονισμένο όσο είναι ενεργό): έξοδος από τη λειτουργία Point.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fig">
+    <figure><img src="../img/full.jpg" alt="Λειτουργία Point σε πλήρη οθόνη" width="540" height="1176" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Έξοδος από πλήρη οθόνη.</b></li>
+        <li><span class="k">2</span><b>Zoom και Light.</b></li>
+        <li><span class="k">3</span><b>FREEZE.</b></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="freeze"><span class="num">7</span>Πάγωμα (Freeze)</h2>
+  <div class="fig">
+    <figure><img src="../img/frozen.jpg" alt="Μήνυμα παγωμένης γραμμής με Save, και το κουμπί Release" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Στόχευσε και πάτησε <b>FREEZE</b>, ή πάτησε <b>οποιοδήποτε κουμπί φωνής</b> (πιο εύκολο όταν κρατάς το κινητό όρθιο). Η γραμμή σταματά και το κουμπί γίνεται <b>RELEASE</b> (αποδέσμευση).</li>
+        <li><span class="k">2</span>Ένα μήνυμα προσφέρει <b>Save</b> (αποθήκευση), που βάζει τη γραμμή στο <a href="#log">ημερολόγιο παρατηρήσεων</a>.</li>
+      </ol>
+      <p>Πάτησε <b>RELEASE</b> (ή ένα κουμπί φωνής) για να ξαναζωντανέψει η γραμμή. Όσο είναι παγωμένη, η λίστα Along και το Terrain δουλεύουν με την παγωμένη γραμμή.</p>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <h2 id="headingup"><span class="num">8</span>Χάρτης προς τα εκεί που κοιτάς (heading-up)</h2>
+  <div class="fig">
+    <figure><img src="../img/headup.jpg" alt="Χάρτης προς τα εκεί που κοιτάς: η γραμμή δείχνει ίσια προς τα πάνω στην οθόνη" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Πάτησε το κουμπί <b>N</b> στο πλαϊνό μενού. Γίνεται βελόνα πυξίδας και μένει τονισμένο.</li>
+      </ol>
+      <p>Τώρα η γραμμή δείχνει πάντα ίσια προς τα πάνω στην οθόνη και ο χάρτης γυρίζει από κάτω της, σαν χάρτινος χάρτης στραμμένος προς τα εκεί που κοιτάς. Πάτησε ξανά για να γυρίσεις σε <b>βορρά πάνω</b> (ο βορράς στην κορυφή).</p>
+      <div class="box note"><b>ΣΗΜΕΙΩΣΗ</b>Ο χάρτης γυρισμένος προς τα εκεί που κοιτάς είναι ο πιο εύκολος τρόπος να ταιριάξεις τον χάρτη με αυτό που βλέπεις μπροστά σου.</div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <h2 id="terrain"><span class="num">9</span>Ανάγλυφο (Terrain)</h2>
+  <div class="fig">
+    <figure><img src="../img/terrain.jpg" alt="Ανάγλυφο κατά μήκος της γραμμής: επιλογές ύψους, ορατότητα, προφίλ και κάλυψη εδάφους" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Το ύψος σου πάνω από το έδαφος.</b> 2 m όταν στέκεσαι όρθιος· διάλεξε περισσότερο αν είσαι σε μπαλκόνι, πύργο ή κατάστρωμα πλοίου.</li>
+        <li><span class="k">2</span><b>Ως πόσο μακριά βλέπεις το έδαφος</b> κατά μήκος της γραμμής.</li>
+        <li><span class="k">3</span><b>Προφίλ.</b> Το έδαφος κατά μήκος της γραμμής, μαζί με την καμπυλότητα της γης. Μπλε είναι το έδαφος που βλέπεις· γκρι όσο κρύβεται πίσω από λόφους.</li>
+        <li><span class="k">4</span><b>Κάλυψη εδάφους:</b> νερό, δέντρα, δομημένη περιοχή κ.λπ.</li>
+      </ol>
+      <p><b>Για να βρεις το ακριβές σημείο που στοχεύεις</b> (π.χ. ένα σπίτι σε μια μακρινή πλαγιά): κράτα το κινητό όρθιο, βάλε το σταυρόνημα στο σημείο, πάτησε ένα κουμπί φωνής για πάγωμα, και άνοιξε το Terrain. Το προφίλ δείχνει τότε πού συναντά η στόχευσή σου το έδαφος, και πόσο μακριά είναι.</p>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <h2 id="triangulate"><span class="num">10</span>Τριγωνισμός</h2>
+  <p>Μία γραμμή λέει <i>προς τα πού</i>. Δύο γραμμές από διαφορετικά σημεία τέμνονται στο <i>πού</i>. Χρησιμοποίησέ το για να εντοπίσεις κάτι χωρίς όνομα στον χάρτη: μια φωτιά, ένα φως, ένα αγκυροβολημένο σκάφος.</p>
+  <div class="fig">
+    <figure><img src="../img/tri.jpg" alt="Κουμπί Triangulate, το μήνυμα Triangulating και το MARK" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Πλαϊνό μενού → <b>Triangulate</b> (τριγωνισμός). Το μήνυμα λέει <i>Triangulating · MARK saves the current bearing</i> (το MARK αποθηκεύει την τρέχουσα διόπτευση).</li>
+        <li><span class="k">2</span>Στόχευσε και πάτησε <b>MARK</b> (σημάδεψε· το FREEZE γίνεται MARK).</li>
+        <li><span class="k">3</span>Το μήνυμα λέει <i>Move sideways, then mark again</i> (μετακινήσου στο πλάι και σημάδεψε ξανά). Περπάτα ή οδήγησε <b>πλάγια</b> ως προς τον στόχο, αρκετή απόσταση, στόχευσε ξανά και πάτησε MARK.</li>
+      </ol>
+      <p>Το μήνυμα δείχνει μετά τη θέση, για παράδειγμα "Fix 3.4 km away · ±500 m", και τη γωνία τομής: <i>good</i> (καλή), <i>move further sideways to tighten it</i> (μετακινήσου κι άλλο στο πλάι) ή <i>weak</i> (αδύναμη). Το <b>More</b> (περισσότερα) προσφέρει αποθήκευση στο ημερολόγιο παρατηρήσεων, άνοιγμα σε Google Maps ή Google Earth, Share lines (KML) και Clear all. Το <b>Undo</b> (αναίρεση) σβήνει το τελευταίο σημάδι.</p>
+      <div class="box caution"><b>ΠΡΟΣΟΧΗ</b>Οι δύο γραμμές πρέπει να τέμνονται σε καλή γωνία. Μετακίνηση στο πλάι 10% της απόστασης (1 km για κάτι 10 km μακριά) είναι το ελάχιστο· περισσότερο είναι καλύτερα. Κλείδωσε πριν από κάθε σημάδι αν μπορείς.</div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <h2 id="layers"><span class="num">11</span>Τι δείχνει ο χάρτης: αεροπλάνα, πλοία, ουρανός</h2>
+  <div class="fig">
+    <figure><img src="../img/layers.jpg" alt="Μενού «τι δείχνει ο χάρτης»: τόποι, αεροπλάνα, πλοία, ουρανός" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Πλαϊνό μενού → <b>Layers</b> (τι δείχνει ο χάρτης).</li>
+        <li><span class="k">2</span><b>Τόποι</b> στον χάρτη και στην κάμερα: πόλεις, κορυφές, σημεία αναφοράς, νησιά και ακτή.</li>
+        <li><span class="k">3</span><b>Ζωντανά και ουράνια.</b> <b>Planes</b> (αεροπλάνα, ζωντανά, από το adsb.lol, ανανέωση κάθε 15 s)· <b>Ships</b> (πλοία, ζωντανό AIS)· το <b>Sky</b> (ουρανός) κυκλώνει αστέρια, πλανήτες και το φεγγάρι στην κάμερα· το <b>Constellation lines</b> (γραμμές αστερισμών) τα ενώνει.</li>
+      </ol>
+      <p>Πάτησε ένα αεροπλάνο ή πλοίο στον χάρτη για όνομα, ταχύτητα, ύψος και διαδρομή. Στη λειτουργία Point το επιλεγμένο πλαισιώνεται στην εικόνα μόλις υπάρχει κλείδωμα.</p>
+      <div class="box note"><b>ΣΗΜΕΙΩΣΗ</b>Τα πλοία έρχονται από το Open Waters AIS και το aisstream.io. Η κάλυψη είναι καλή κοντά σε μεγάλα λιμάνια και αποσπασματική αλλού.</div>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <h2 id="drawer"><span class="num">12</span>Το συρτάρι λεπτομερειών</h2>
+  <div class="fig">
+    <figure><img src="../img/drawer.jpg" alt="Συρτάρι λεπτομερειών κάτω από την ταινία κατεύθυνσης" width="540" height="1130" loading="lazy"><figcaption>Οι γραμμές θέσης είναι θολωμένες σε αυτή την εικόνα.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li><span class="k">1</span>Πάτησε την <b>ταινία κατεύθυνσης</b> για να ανοίξει ή να κλείσει.</li>
+        <li><span class="k">2</span><b>Όλα σε αριθμούς:</b> γεωγραφική και μαγνητική διόπτευση, κλίση, η πηγή της κατεύθυνσης και η ηλικία της· η θέση σου σε τέσσερις μορφές (πάτησε μία για αντιγραφή)· ακρίβεια GPS· πού βρίσκονται ο ήλιος και το φεγγάρι και πότε ανατέλλουν και δύουν· η βαθμονόμηση της πυξίδας (<span class="mono">MAG CAL</span>).</li>
+      </ol>
+      <div class="box caution"><b>ΠΡΟΣΟΧΗ</b>Το <span class="mono">MAG CAL Unreliable</span> σημαίνει ότι η πυξίδα θέλει βαθμονόμηση με το σχήμα 8 (ενότητα 1). Η προειδοποίηση "Mag interference" σημαίνει ότι κάποιο μέταλλο ή μαγνήτης κοντά σου επηρεάζει την πυξίδα: απομακρύνσου.</div>
+    </div>
+  </div>
+
+  <!-- 13 -->
+  <h2 id="look"><span class="num">13</span>Χρώματα και χάρτες</h2>
+  <div class="pair">
+    <figure><img src="../img/day.jpg" alt="Χρώματα Day με τον χάρτη OpenStreetMap" width="540" height="1130" loading="lazy"><figcaption>Χρώματα Day, OpenStreetMap.</figcaption></figure>
+    <figure><img src="../img/night.jpg" alt="Χρώματα Night, όλα κόκκινα" width="540" height="1130" loading="lazy"><figcaption>Night: όλα κόκκινα.</figcaption></figure>
+  </div>
+  <ol class="steps">
+    <li><span class="k">1</span><b>Χρώματα:</b> Day για το φως του ήλιου, Dark για το βράδυ, <b>Night</b> (κόκκινο) για να μη χάνουν τα μάτια σου την προσαρμογή στο σκοτάδι όταν κοιτάς αστέρια.</li>
+    <li><span class="k">2</span><b>Χάρτης:</b> χάρτης Google, δορυφορική Google ή <b>OpenStreetMap</b>, που δουλεύει και χωρίς σύνδεση για περιοχές που κατεβάζεις (Settings → Offline areas).</li>
+  </ol>
+
+  <!-- 14 -->
+  <h2 id="log"><span class="num">14</span>Ημερολόγιο παρατηρήσεων</h2>
+  <div class="fig">
+    <figure><img src="../img/log.jpg" alt="Λίστα ημερολογίου παρατηρήσεων με Share all (KML)" width="540" height="1130" loading="lazy"></figure>
+    <div>
+      <p>Άνοιξέ το από Settings → <b>Sightings log</b>.</p>
+      <ol class="steps">
+        <li><span class="k">1</span><b>Όλα όσα αποθήκευσες:</b> παγωμένες γραμμές, θέσεις τριγωνισμού, στόχοι στον χάρτη, σημεία εδάφους, με την ημερομηνία και την ακρίβεια του καθενός.</li>
+        <li><span class="k">2</span>Το <b>Share all (KML)</b> (κοινοποίηση όλων) τα στέλνει ως αρχείο που ανοίγει στο Google Earth και στις περισσότερες εφαρμογές χαρτών.</li>
+      </ol>
+      <div class="box note"><b>ΣΗΜΕΙΩΣΗ</b>Το ημερολόγιο φυλάγεται μόνο στο κινητό σου. Η απεγκατάσταση της εφαρμογής το διαγράφει, οπότε κοινοποίησέ το πρώτα αν θέλεις να το κρατήσεις.</div>
+    </div>
+  </div>
+
+  <!-- 15 -->
+  <h2 id="settings"><span class="num">15</span>Ρυθμίσεις</h2>
+  <div class="pair">
+    <figure><img src="../img/settings.jpg" alt="Ρυθμίσεις: χάρτης, περιοχές εκτός σύνδεσης, ονόματα τόπων, εμβέλεια" width="540" height="1130" loading="lazy"></figure>
+    <figure><img src="../img/settings2.jpg" alt="Ρυθμίσεις: φωτογραφίες, ARCore, ημερολόγιο παρατηρήσεων, σχετικά" width="540" height="1130" loading="lazy"></figure>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ρύθμιση</th><th>Τι κάνει</th></tr></thead>
+      <tbody>
+        <tr><td>Base map</td><td>Google, Satellite ή OSM.</td></tr>
+        <tr><td>Offline areas</td><td>Κατέβασε τον χάρτη OSM και το υψόμετρο μιας περιοχής, για ταξίδια χωρίς σήμα.</td></tr>
+        <tr><td>Place names</td><td>Στην κάμερα: ονόματα μόνο όταν πατάς ένα σημάδι, ή πάντα.</td></tr>
+        <tr><td>Places: how far, how many</td><td>Ως πόσο μακριά ψάχνει η λίστα Along (έως 200 km) και πόσους τόπους δείχνει.</td></tr>
+        <tr><td>Sky names, plane and ship names</td><td>Ετικέτες στην κάμερα: με πάτημα ή πάντα.</td></tr>
+        <tr><td>Plane units</td><td>Μέτρα και km/h, ή πόδια και κόμβοι.</td></tr>
+        <tr><td><span class="ki">1</span> Photo with saved sightings</td><td>Κρατά την εικόνα της κάμερας με κάθε αποθηκευμένη παρατήρηση (χωρίς ετικέτα GPS).</td></tr>
+        <tr><td><span class="ki">2</span> ARCore</td><td>Κρατά ένα κλείδωμα σταθερό όσο τρέχει η κάμερα. Καταναλώνει λίγη παραπάνω μπαταρία. Άφησέ το ενεργό.</td></tr>
+        <tr><td>Sightings log, About</td><td>Οι αποθηκευμένες παρατηρήσεις σου· πηγές, άδειες και η πολιτική απορρήτου.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 16 -->
+  <h2 id="trouble"><span class="num">16</span>Όταν κάτι πάει στραβά</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Βλέπεις</th><th>Κάνε αυτό</th></tr></thead>
+      <tbody>
+        <tr><td>Η γραμμή δείχνει λάθος κατεύθυνση</td><td>Βαθμονόμησε με σχήμα 8, απομακρύνσου από μέταλλα, και μετά κάνε κλείδωμα.</td></tr>
+        <tr><td>"Waiting for GPS"</td><td>Βγες έξω με ανοιχτή θέα στον ουρανό· περίμενε έως ένα λεπτό.</td></tr>
+        <tr><td>"Mag interference"</td><td>Κάτι μεταλλικό ή μαγνητικό είναι κοντά: αυτοκίνητο, κάγκελο, μαγνητική θήκη κινητού. Απομακρύνσου.</td></tr>
+        <tr><td>Το Lock now μένει γκρίζο</td><td>Κράτα το κινητό όρθιο, με την κάμερα προς το σημείο αναφοράς.</td></tr>
+        <tr><td>"Too close. Pick a landmark at least 200 m away."</td><td>Διάλεξε κάτι πιο μακρινό.</td></tr>
+        <tr><td>Το κλείδωμα στον ήλιο πηδά ή δεν πιάνει</td><td>Υπάρχει λεπτό σύννεφο γύρω από τον ήλιο. Χρησιμοποίησε καλύτερα σημείο αναφοράς.</td></tr>
+        <tr><td>"Can't find the moon/sun in the picture"</td><td>Αν τον βλέπεις, κεντράρισέ τον με το μάτι και πάτησε Lock now.</td></tr>
+        <tr><td>Το ± μεγαλώνει συνεχώς μετά από κλείδωμα</td><td>Φυσιολογικό χωρίς κάμερα: κλείδωσε ξανά.</td></tr>
+        <tr><td>"Plane data unavailable" / "Ship data unavailable"</td><td>Δεν υπάρχει σύνδεση, ή η υπηρεσία είναι εκτός λειτουργίας. Ξαναδοκιμάζει μόνη της.</td></tr>
+        <tr><td>Ο χάρτης είναι κενός</td><td>Έλεγξε τη σύνδεσή σου, ή γύρνα σε OSM με κατεβασμένη περιοχή εκτός σύνδεσης.</td></tr>
+        <tr><td>Η λίστα Along είναι άδεια</td><td>Δεν υπάρχει σύνδεση, ή τίποτα με όνομα εντός εμβέλειας: δοκίμασε μακρύτερη γραμμή ή μεγαλύτερη εμβέλεια στις Ρυθμίσεις.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 17 -->
+  <h2 id="report"><span class="num">17</span>Τι να μου αναφέρεις</h2>
+  <p>Κάθε αναφορά βοηθά. Στείλ' την στο <a href="mailto:leandrosv.apps@gmail.com">leandrosv.apps@gmail.com</a> ή στην ομάδα των δοκιμαστών, στο Instagram, στο Messenger ή όπου θέλεις.</p>
+  <div class="quick">
+    <h3><span class="tag">Επίπεδο 1</span>Μια καλή αναφορά έχει</h3>
+    <ol>
+      <li><b>Τι έκανες</b>: τα βήματα, για παράδειγμα "Lock menu → Landmark → πάτησα τον φάρο → Aim at it → Lock now".</li>
+      <li><b>Τι περίμενες</b> και <b>τι έγινε αντί γι' αυτό</b>.</li>
+      <li>Ένα <b>στιγμιότυπο οθόνης</b> (power + κάτω κουμπί φωνής), ή μια σύντομη εγγραφή οθόνης.</li>
+      <li>Το <b>μοντέλο του κινητού</b> σου, και περίπου <b>πού και πότε</b> (αρκεί η πόλη· φως, σύννεφα, μέσα ή έξω).</li>
+      <li>Για λάθος γραμμή: τι στόχευες, και το κείμενο της ένδειξης (για παράδειγμα "COMPASS ±35°" ή "LANDMARK ±1.0°").</li>
+    </ol>
+  </div>
+  <p>Πες μου επίσης τι σε μπέρδεψε, τι ήταν αργό ή τι σε ενθουσίασε. Το «Δεν κατάλαβα τι ήταν το τόξο» είναι εξίσου χρήσιμο με ένα κόλλημα της εφαρμογής.</p>
+
+  <footer>
+    TifysNav από τον Λέανδρο. Τα στιγμιότυπα είναι από κινητό δοκιμών· κάποιες λεπτομέρειες είναι θολωμένες.
+  </footer>
+</main>
+</body>
+</html>
