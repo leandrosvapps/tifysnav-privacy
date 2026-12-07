@@ -343,7 +343,7 @@
     </ol>
   </div>
   <div class="fig">
-    <figure><img src="img/skyaim.jpg" alt="Sun or moon Aim screen" width="540" height="1130" loading="lazy"><figcaption>Here the moon is below the horizon, and the screen says so.</figcaption></figure>
+    <figure><img src="img/skyaim.jpg" alt="Sun or moon Aim screen" width="540" height="1130" loading="lazy"><figcaption>Here the sun is only 1.8° up, too low to lock, and the screen says so.</figcaption></figure>
     <div>
       <ol class="steps">
         <li><span class="k">1</span><b>Follow the top line.</b> It tells you where to look ("Tilt the camera up to the sun, about 34° above the horizon"), then "Found the sun. Move left to zoom in", then "Hold steady. It will lock by itself."</li>
@@ -381,7 +381,7 @@
   <h2 id="point"><span class="num">6</span>Point mode (camera)</h2>
   <p>Point mode splits the screen: the camera above, the map below. Aim the crosshair at the thing; the line on the map follows the camera. Planes, ships, places and sky objects are labelled on the picture.</p>
   <div class="fig">
-    <figure><img src="img/point.jpg" alt="Point mode: camera on top, map below" width="540" height="1130" loading="lazy"><figcaption>The camera faces the desk here, so the picture is black.</figcaption></figure>
+    <figure><img src="img/point.jpg" alt="Point mode: camera on top, map below" width="540" height="1130" loading="lazy"><figcaption>A plane 20 km away, picked out over the city at sunset.</figcaption></figure>
     <div>
       <ol class="steps">
         <li><span class="k">1</span><b>Tape.</b> The heading of the camera.</li>
@@ -389,7 +389,7 @@
         <li><span class="k">3</span><b>Full screen.</b> The camera fills the screen.</li>
         <li><span class="k">4</span><b>Zoom and Light.</b> Zoom in on far things; Light brightens dark scenes.</li>
         <li><span class="k">5</span><b>FREEZE.</b> Holds the line.</li>
-        <li><span class="k">6</span><b>Notes</b> from the automatic locks.</li>
+        <li><span class="k">6</span><b>What you picked:</b> here a plane, with its flight, height, speed and distance. Notes from the automatic locks also show here.</li>
         <li><span class="k">7</span><b>Camera button</b> (highlighted while on): leave Point mode.</li>
       </ol>
     </div>
@@ -412,7 +412,7 @@
     <div>
       <ol class="steps">
         <li><span class="k">1</span>Aim, then press <b>FREEZE</b>, or press <b>either volume button</b> (easier while you hold the phone upright). The line stops moving and the button becomes <b>RELEASE</b>.</li>
-        <li><span class="k">2</span>A note offers <b>Save</b>, which puts the line in your <a href="#log">sightings log</a>.</li>
+        <li><span class="k">2</span>A note shows what the line hits and offers <b>Save</b>, which puts the line in your <a href="#log">sightings log</a>.</li>
       </ol>
       <p>Press <b>RELEASE</b> (or a volume button) to make the line live again. While frozen, the Along list and Terrain work on the frozen line.</p>
     </div>
@@ -441,6 +441,7 @@
         <li><span class="k">2</span><b>How far you can see the ground</b> along the line.</li>
         <li><span class="k">3</span><b>Profile.</b> The ground along the line, with the earth's curve. Blue is ground you can see; grey is hidden behind hills.</li>
         <li><span class="k">4</span><b>Land cover:</b> water, trees, built-up and so on.</li>
+        <li><span class="k">5</span><b>3D view.</b> The land around the line as a small 3D block, with the line, ships and planes on it.</li>
       </ol>
       <p><b>To find the exact spot you aim at</b> (for example a house on a far slope): hold the phone upright, put the crosshair on the spot, press a volume button to freeze, then open Terrain. The profile then shows where your aim meets the ground, and how far away that is.</p>
     </div>
@@ -533,7 +534,7 @@
         <tr><td>Plane units</td><td>Metres and km/h, or feet and knots.</td></tr>
         <tr><td><span class="ki">1</span> Photo with saved sightings</td><td>Keep the camera picture with each saved sighting (no GPS tag in it).</td></tr>
         <tr><td><span class="ki">2</span> ARCore</td><td>Keeps a lock steady while the camera runs. Uses a little more battery. Leave it on.</td></tr>
-        <tr><td>Sightings log, About</td><td>Your saved sightings; credits, licences and the privacy policy.</td></tr>
+        <tr><td>Sightings log, About</td><td>Your saved sightings; the user manual, the privacy policy, credits and licences.</td></tr>
       </tbody>
     </table>
   </div>
@@ -553,7 +554,7 @@
         <tr><td>"Can't find the moon/sun in the picture"</td><td>If you see it, centre it by eye and tap Lock now.</td></tr>
         <tr><td>The ± keeps growing after a lock</td><td>Normal without the camera: re-lock.</td></tr>
         <tr><td>"Plane data unavailable" / "Ship data unavailable"</td><td>No connection, or the service is down. It retries by itself.</td></tr>
-        <tr><td>The map is blank</td><td>Check your connection, or switch to OSM with a downloaded offline area.</td></tr>
+        <tr><td>The map is blank</td><td>With no connection the app switches to the OSM map by itself: your downloaded area if you are inside one, otherwise a plain background with the line still drawn. Download an area before trips (Settings → Offline areas).</td></tr>
         <tr><td>The Along list is empty</td><td>No connection, or nothing named in range: try a longer line or a wider range in Settings.</td></tr>
       </tbody>
     </table>
